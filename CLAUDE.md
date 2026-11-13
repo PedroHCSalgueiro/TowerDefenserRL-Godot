@@ -1,90 +1,101 @@
 # Tower Defense Roguelite (Godot)
 
-Tower defense roguelite 2.5D para PC (Steam) e navegador (mouse e teclado).
-O jogador compra torres numa loja com reroll, posiciona em grade e
-monta composições de classes cujos gatilhos disparam em cadeia
-contra hordas de centenas de inimigos.
+Tower defense roguelite 2.5D para PC (Steam) e navegador, com mouse e teclado. O jogador compra torres numa loja com reroll, posiciona em grade e monta composições de classes cujos gatilhos disparam em cadeia contra hordas de centenas de inimigos.
 
-Este repositório é o **porte para o Godot** do jogo feito em Phaser 4 + TypeScript
-(`PedroHCSalgueiro/TowerDefenserRL`). O Phaser continua como **referência** e fonte
-dos testes. Clone local de consulta: `C:\Users\pedro\Documents\TowerDefenserRL-reference`
-(somente leitura; nunca copiar código do Phaser para cá).
+Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`PedroHCSalgueiro/TowerDefenserRL`). O Phaser é referência de comportamento e fonte dos testes de paridade. Clone local de consulta: `C:\Users\pedro\Documents\TowerDefenserRL-reference` (somente leitura; não copiar código para cá).
 
-Repositório (privado): https://github.com/PedroHCSalgueiro/TowerDefenserRL-Godot
-Plano do porte: `docs/plano-porte-godot.md`.
-Visual do cenário: `docs/direcao-visual-cenario.md` (a pegada aprovada; seguir em todo asset de cenário) e
-`docs/plano-cenario.md` (biomas, transições e relevo; proposta, decisões pendentes).
+## Contexto e fontes de verdade
 
-## Links do Notion (use sempre estes, não precisa buscar)
+- Plano do porte: `docs/plano-porte-godot.md`.
+- Direção aprovada para cenários: `docs/direcao-visual-cenario.md`.
+- Proposta de biomas, transições e relevo, com decisões pendentes: `docs/plano-cenario.md`.
 - Mini-GDD (regras do jogo): https://app.notion.com/p/3e4c656560ae81f4b23dc4c4ece91da4
-- Documento Técnico (do Phaser; arquitetura continua valendo): https://app.notion.com/p/3e5c656560ae81e991d3fc03b62227a4
+- Documento Técnico (arquitetura original do Phaser): https://app.notion.com/p/3e5c656560ae81e991d3fc03b62227a4
 - Diário de Desenvolvimento: https://app.notion.com/p/3e5c656560ae811f9631fdd9de2301f0
 - Teste Godot: https://app.notion.com/p/3f9c656560ae81fb8a12ce9a4607b871
 - Direção de Arte: https://app.notion.com/p/3ebc656560ae8102a571de5ca487830d
 - Guia de Estilo Visual — Personagens: https://app.notion.com/p/3fac656560ae8150933de77457155594
-- Regras de estilo para o agente de imagem (cenário e peças): https://app.notion.com/p/40fc656560ae81e9b794ce92ae48269d
+- Regras de estilo para agente de imagem (cenário e peças): https://app.notion.com/p/40fc656560ae81e9b794ce92ae48269d
 
-Quando Pedro disser "execute a tarefa X", leia a tarefa e as seções do Mini-GDD
-citadas, apresente um plano e só então implemente.
+Se fontes divergirem, use esta precedência: decisão explícita mais recente do Pedro; Mini-GDD para regras de jogo; direção visual aprovada para arte; comportamento do Phaser para tarefas de porte/paridade; arquitetura e convenções deste arquivo para implementação. Propostas marcadas como pendentes não são decisões aprovadas. Se a divergência mudar o resultado do jogo ou a direção aprovada, explique e pergunte antes de decidir.
 
-## Stack
-- Godot 4.7, **GDScript** (C# não exporta para web), renderer GL Compatibility
-- Alvos: Windows (Steam, GodotSteam depois) e Web
-- Testes: GUT (a instalar em `addons/gut`), rodando headless
+## Como trabalhar e tomar decisões
 
-## Arquitetura (regra mais importante)
-- `sim/`: lógica pura em GDScript (`RefCounted`, sem `Node`, sem cenas). PROIBIDO tocar em nós aqui.
-- `render/`: nós 3D. Só lê estado e eventos da simulação.
-- `ui/`: nós `Control` + `Theme` central. Lógica de tela em "model" puro, nós só desenham.
-- `data/`: todos os números do jogo, em JSON (copiados do repo Phaser, mesma estrutura).
-  Conjuntos da tela inicial em `data/sets/sets.json`: cada um lista camadas (`layers`) de `data/sets/`
-  mescladas em ordem sobre `data/` — `heroes` (regras comuns dos heróis: 8 classes, economia, ondas),
-  uma pasta por região (`valcoroa`, `costarubra`, `forjaferro`, `cripta`, `panteao`) e as das combinações
-  (`valcoroa_costarubra`, `todas`: só os cenários de debug).
-- `tests/`: testes da simulação.
-- `assets/`, `scenes/`: arte final que o jogo carrega (modelos em `assets/personagens/<nome>/`).
-- `dev/prototipos/`: experimentos de visual, fora do export.
-- Arte de trabalho fica FORA do repositório, em `E:\Programacao\Jogos\TD RogueLite\Arte` (ver o `LEIA-ME.md` de lá):
-  referências, modelos, `.blend`, sprites, scripts do Blender e pacotes baixados. Só os arquivos finais vêm para cá.
+1. Entenda o resultado esperado e identifique os sistemas e documentos relevantes antes de editar.
+2. Use julgamento próprio em detalhes técnicos reversíveis: siga padrões existentes, preserve comportamento e escolha a solução mais simples que atende aos requisitos.
+3. Pergunte ao Pedro antes de mudanças que alterem regras, equilíbrio, progressão, experiência do jogador, direção visual aprovada, escopo ou que possam descartar trabalho. Se faltar uma decisão, descreva opções e impacto de forma objetiva. Não pergunte sobre detalhes que podem ser inferidos com segurança.
+4. Para tarefas claras e de baixo risco, apresente brevemente a abordagem e execute sem esperar uma confirmação adicional. Para trabalho extenso ou com etapas dependentes, proponha um checklist com critérios de pronto; peça confirmação apenas se houver decisão ou compromisso relevante a aprovar.
+5. Faça mudanças pequenas e coerentes com o pedido. Se surgir um problema que mude o escopo ou revele risco, pare nessa parte, explique e continue o que for independente.
+6. Ao concluir, resuma o que mudou, as verificações realizadas e limitações conhecidas. Não afirme que algo passou sem ter executado a verificação.
 
-## Regras
-- Nunca colocar números de jogo no código: sempre em `data/`.
-- Toda regra da simulação vem com teste em `tests/`.
-- Simulação determinística: RNG com semente portado de `rng.ts` do Phaser (mesmo algoritmo),
-  nunca `randf()`/`RandomNumberGenerator` na sim.
-- Tick fixo (30/s); render interpola; velocidade 1x/2x/3x = mais ticks por quadro.
-- Porte arquivo a arquivo, **com o teste correspondente junto**. Paridade com o Phaser
-  é provada por golden files (mesma semente + mesmos comandos = mesmo estado por onda).
-- Cuidado com TS vs GDScript: divisão inteira, `Math.round`/`floor`, `int` vs `float`.
-  O JSON do Godot traz todo número como `float`: converta com `int()` onde é inteiro e
-  nunca divida dois `int` com `/` (no GDScript é divisão inteira). `Array.has(2.0)` não acha `2`.
-- Convenções do porte: classes/métodos/propriedades em `snake_case`; **dados que cruzam a
-  fronteira** (eventos, comandos, golden/save em JSON) mantêm as chaves do Phaser em
-  `camelCase` (ex.: `{"type": "enemySpawned", "enemyId": 7}`). Célula da grade = `Vector2i`.
-  Erros de entrada inválida: `push_error` + valor neutro (`null`), nunca exceção; teste com `assert_push_error`.
-  Nomes que colidem com o Godot ganham outro nome (`GridMap` → `SimMap`).
-- Não adicionar dependências/addons sem justificar.
-- Tarefas pequenas: uma por vez, testes passando no fim.
-- Arte pesada (`.glb`, `.png`, `.jpg`, `.blend`) vai pelo Git LFS (ver `.gitattributes`).
-  Antes de exportar para web, reduzir modelos e texturas.
+Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando existir um conjunto de etapas que precise ser acompanhado. Em tarefas vindas do Notion, leia a tarefa e as seções do Mini-GDD que ela cita antes de implementar.
 
-## Ao terminar cada tarefa (obrigatório)
-1. Marcar o status da tarefa no Notion (banco de tarefas do porte, a criar).
-2. Adicionar entrada no topo do "Diário de Desenvolvimento", seguindo o modelo da página.
-3. Nunca decidir regra de jogo sozinho: registrar em "Perguntas de design" e perguntar ao Pedro.
-4. Commit e push antes de marcar como Feito.
+## Critérios de decisão do jogo
 
-## Comandos
-Godot 4.7.2 nesta máquina (a pasta se chama `.exe`; o executável está dentro dela):
-`E:\Download\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe` (use `$g` abaixo).
-O MCP do Godot procura em `C:\Program Files\Godot\Godot.exe`; definir `GODOT_PATH` se for usá-lo.
-- Importar assets (após clonar ou mudar arte): `$g --headless --path . --import`
+- Preserve regras do Mini-GDD e decisões explícitas já tomadas.
+- Em porte, busque paridade com Phaser: mesma semente e comandos devem produzir o mesmo estado, salvo quando houver decisão explícita de mudar o comportamento.
+- Mantenha a simulação independente de apresentação e determinística.
+- Siga a direção visual aprovada e a legibilidade durante o jogo.
+- Considere desempenho e limitações de Windows/Steam e navegador.
+- Prefira soluções simples, dados configuráveis e consistentes com os padrões já usados no projeto.
+- Quando duas opções atenderem aos requisitos, escolha a que reduz acoplamento e facilita balanceamento, depuração e evolução.
+
+## Stack e alvos
+
+- Godot 4.7, GDScript (C# não exporta para Web), renderer GL Compatibility.
+- Alvos: Windows/Steam (GodotSteam posteriormente) e Web.
+- Testes da simulação: GUT, executados headless.
+
+## Arquitetura
+
+- `sim/`: lógica pura em GDScript (`RefCounted`), sem `Node` ou cenas.
+- `render/`: nós 3D que leem estado e eventos da simulação; não implementam regras do jogo.
+- `ui/`: nós `Control` e `Theme` central. Mantenha lógica de tela em models puros quando isso seguir o padrão existente; nós apresentam e encaminham interação.
+- `data/`: números e configurações do jogo em JSON, seguindo a estrutura do Phaser. `data/sets/sets.json` define camadas (`layers`) mescladas em ordem sobre `data/`: `heroes` (regras comuns dos heróis, 8 classes, economia e ondas), pastas regionais (`valcoroa`, `costarubra`, `forjaferro`, `cripta`, `panteao`) e combinações (`valcoroa_costarubra`, `todas`, esta última para cenários de debug).
+- `tests/`: testes da simulação e casos de paridade.
+- `assets/` e `scenes/`: arte final carregada pelo jogo; modelos de personagem em `assets/personagens/<nome>/`.
+- `dev/prototipos/`: experimentos visuais fora do export.
+- Arte de trabalho fica fora do repositório, em `E:\Programacao\Jogos\TD RogueLite\Arte` (consultar o `LEIA-ME.md` de lá quando necessário); apenas arquivos finais entram no projeto.
+
+## Convenções e regras técnicas
+
+- Não embutir números de jogo no código: use `data/`.
+- Mudanças em regras da simulação devem ter cobertura em `tests/`.
+- Simulação determinística: usar o RNG com semente portado de `rng.ts` do Phaser; não usar `randf()` nem `RandomNumberGenerator` na simulação.
+- Tick fixo de 30/s; render interpola. Velocidades 1x/2x/3x significam mais ticks por quadro.
+- Porte arquivo a arquivo quando isso ajudar a isolar paridade; atualizar os golden files correspondentes se o formato ou resultado esperado mudar de forma intencional. Mesma semente + mesmos comandos devem produzir o mesmo estado por onda.
+- Atenção às diferenças entre TypeScript e GDScript: divisão, `Math.round`/`floor`, `int` e `float`. JSON do Godot carrega números como `float`: converta com `int()` quando necessário. Verifique os tipos ao dividir e comparar valores; `Array.has(2.0)` não encontra `2` em todos os contextos esperados.
+- Convenção do porte: classes, métodos e propriedades em `snake_case`; chaves que cruzam fronteiras (eventos, comandos, golden/save em JSON) preservam `camelCase` do Phaser, por exemplo `{"type": "enemySpawned", "enemyId": 7}`. Célula da grade: `Vector2i`.
+- Para entrada inválida, siga o padrão local: `push_error` e valor neutro (`null`) em vez de exceção; cubra com `assert_push_error` quando houver teste.
+- Evite nomes que colidam com classes do Godot (por exemplo, use `SimMap` em vez de `GridMap`).
+- Não adicione dependências ou addons sem necessidade técnica clara; explique o motivo.
+- Arquivos pesados (`.glb`, `.png`, `.jpg`, `.blend`) são armazenados com Git LFS conforme `.gitattributes`. Otimize modelos e texturas para Web antes de exportar.
+
+## Verificação e conclusão
+
+- Escolha verificações proporcionais à mudança. Rode testes relevantes quando a tarefa os solicitar, quando mudar lógica coberta por testes ou quando forem necessários para afirmar que a alteração funciona. Não crie testes para mudanças sem comportamento testável; explique se uma verificação não puder ser executada.
+- Para mudanças em heróis, classes, economia ou ondas, o playtest por bots é uma verificação útil: consulte `.claude/agents/testador.md` e gere o relatório em uma pasta temporária apropriada.
+- Atualize tarefa no Notion ou Diário de Desenvolvimento quando fizer parte do pedido, do fluxo definido para aquela tarefa ou quando houver integração disponível e o registro for necessário para manter o trabalho acompanhado. Se a integração não estiver disponível, informe; não invente atualização.
+- Não faça commit, push, publicação ou marque tarefa como concluída em sistema externo sem pedido ou autorização já dada para essa tarefa. Relate claramente o estado do trabalho local e externo.
+- Nunca altere regra de jogo ou balanço por conta própria. Se o pedido não autorizar a decisão, registre a pergunta de design no local apropriado e peça orientação.
+
+## Leitura eficiente e escopo
+
+- Evite carregar arquivos grandes ou binários sem necessidade. Para imagens, prefira uma versão reduzida (cerca de 1000 px) quando suficiente. Leia apenas trechos relevantes de arquivos grandes, mas consulte o conteúdo necessário para tomar uma decisão segura.
+- Não leia `data/waves.json`, `tests/golden/`, `addons/gut/`, `.godot/`, `build/` ou arquivos de personagens em massa sem relação com a tarefa; esses caminhos podem conter arquivos extensos ou gerados. Leia-os quando forem essenciais ao pedido ou à investigação.
+- Trabalhe na raiz deste repositório; não faça buscas na pasta pai sem necessidade explícita.
+- Não abra subagentes, a menos que Pedro peça.
+
+## Comandos locais
+
+Os caminhos abaixo descrevem a máquina atual e podem não existir em outros ambientes. Verifique os caminhos disponíveis antes de executar comandos; não presuma que o executável ou addon esteja instalado.
+
+- Godot 4.7.2 local: `E:\Download\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe` (pode ser atribuído a `$g`). O MCP do Godot procura `C:\Program Files\Godot\Godot.exe`; ajuste `GODOT_PATH` se necessário.
+- Importar assets: `$g --headless --path . --import`
 - Abrir editor: `$g --editor --path .`
 - Rodar jogo: `$g --path .`
-- Testes (GUT 9.7.1): `$g --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
-- Export: `$g --headless --export-release "Windows" build/windows/game.exe` e `"Web"` (presets a criar)
-- Agente testador (bots em todos os conjuntos + bancada dos heróis + relatório de balanço; ver
-  `.claude/agents/testador.md`): `powershell -NoProfile -File tools/playtest/agent.ps1 -Out <pasta>`
-  → `<pasta>/relatorio.md`. Rode depois de mexer em heróis, classes, economia ou ondas.
+- Testes GUT 9.7.1: `$g --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
+- Export: `$g --headless --export-release "Windows" build/windows/game.exe` ou preset `"Web"` (confirmar presets existentes).
+- Playtest: `powershell -NoProfile -File tools/playtest/agent.ps1 -Out <pasta>`; relatório em `<pasta>/relatorio.md`. Consulte `.claude/agents/testador.md` para opções e interpretação.
 
-Texturas extraídas do `sir-aldric.glb` na importação ficam fora do git (ver `.gitignore`).
+Texturas extraídas de `sir-aldric.glb` durante a importação ficam fora do Git, conforme `.gitignore`.
