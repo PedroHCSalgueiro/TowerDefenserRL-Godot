@@ -304,381 +304,1120 @@
    "terra_caminho_02": [
     0,
     9
-   ]
-  }
- },
- "borda": {
-  "tamanho": [
-   56,
-   44
-  ],
-  "centro": [
-   28,
-   14
-  ],
-  "tiles": {
-   "z_0": [
-    0,
-    0
    ],
-   "x_0": [
+   "grama_lisa_05": [
     1,
-    0
+    9
    ],
-   "zx_0": [
+   "grama_flores_01": [
     2,
-    0
+    9
    ],
-   "z_1": [
+   "grama_flores_02": [
     3,
-    0
+    9
    ],
-   "x_1": [
+   "caminho_m0_0_0": [
     4,
-    0
+    9
    ],
-   "zx_1": [
+   "caminho_m1_0_0": [
     5,
-    0
+    9
    ],
-   "z_2": [
+   "caminho_m2_0_0": [
     6,
-    0
+    9
    ],
-   "x_2": [
+   "caminho_m3_0_0": [
     7,
-    0
+    9
    ],
-   "zx_2": [
+   "caminho_m4_0_0": [
     0,
-    1
+    10
    ],
-   "z_3": [
+   "caminho_m5_0_0": [
     1,
-    1
+    10
    ],
-   "x_3": [
+   "caminho_m6_0_0": [
     2,
-    1
+    10
    ],
-   "zx_3": [
+   "caminho_m7_0_0": [
     3,
-    1
-   ]
-  }
- },
- "muralha": {
-  "tamanho": [
-   72,
-   104
-  ],
-  "centro": [
-   36,
-   70
-  ],
-  "tiles": {
-   "z_0": [
-    0,
-    0
+    10
    ],
-   "x_0": [
-    1,
-    0
-   ],
-   "z_0_ponta": [
-    2,
-    0
-   ],
-   "x_0_ponta": [
-    3,
-    0
-   ],
-   "z_1": [
+   "caminho_m8_0_0": [
     4,
-    0
+    10
    ],
-   "x_1": [
+   "caminho_m9_0_0": [
     5,
-    0
+    10
    ],
-   "z_1_ponta": [
+   "caminho_m10_0_0": [
     6,
-    0
+    10
    ],
-   "x_1_ponta": [
+   "caminho_m11_0_0": [
     7,
-    0
+    10
    ],
-   "z_2": [
+   "caminho_m12_0_0": [
     0,
-    1
+    11
    ],
-   "x_2": [
+   "caminho_m13_0_0": [
     1,
-    1
+    11
    ],
-   "z_2_ponta": [
+   "caminho_m14_0_0": [
     2,
-    1
+    11
    ],
-   "x_2_ponta": [
+   "caminho_m15_0_0": [
     3,
-    1
+    11
    ],
-   "z_3": [
+   "caminho_m0_1_0": [
     4,
-    1
+    11
    ],
-   "x_3": [
+   "caminho_m1_1_0": [
     5,
-    1
+    11
    ],
-   "z_3_ponta": [
+   "caminho_m2_1_0": [
     6,
-    1
+    11
    ],
-   "x_3_ponta": [
+   "caminho_m3_1_0": [
     7,
-    1
+    11
    ],
-   "canto": [
+   "caminho_m4_1_0": [
     0,
-    2
+    12
+   ],
+   "caminho_m5_1_0": [
+    1,
+    12
+   ],
+   "caminho_m6_1_0": [
+    2,
+    12
+   ],
+   "caminho_m7_1_0": [
+    3,
+    12
+   ],
+   "caminho_m8_1_0": [
+    4,
+    12
+   ],
+   "caminho_m9_1_0": [
+    5,
+    12
+   ],
+   "caminho_m10_1_0": [
+    6,
+    12
+   ],
+   "caminho_m11_1_0": [
+    7,
+    12
+   ],
+   "caminho_m12_1_0": [
+    0,
+    13
+   ],
+   "caminho_m13_1_0": [
+    1,
+    13
+   ],
+   "caminho_m14_1_0": [
+    2,
+    13
+   ],
+   "caminho_m15_1_0": [
+    3,
+    13
+   ],
+   "caminho_m0_2_0": [
+    4,
+    13
+   ],
+   "caminho_m1_2_0": [
+    5,
+    13
+   ],
+   "caminho_m2_2_0": [
+    6,
+    13
+   ],
+   "caminho_m3_2_0": [
+    7,
+    13
+   ],
+   "caminho_m4_2_0": [
+    0,
+    14
+   ],
+   "caminho_m5_2_0": [
+    1,
+    14
+   ],
+   "caminho_m6_2_0": [
+    2,
+    14
+   ],
+   "caminho_m7_2_0": [
+    3,
+    14
+   ],
+   "caminho_m8_2_0": [
+    4,
+    14
+   ],
+   "caminho_m9_2_0": [
+    5,
+    14
+   ],
+   "caminho_m10_2_0": [
+    6,
+    14
+   ],
+   "caminho_m11_2_0": [
+    7,
+    14
+   ],
+   "caminho_m12_2_0": [
+    0,
+    15
+   ],
+   "caminho_m13_2_0": [
+    1,
+    15
+   ],
+   "caminho_m14_2_0": [
+    2,
+    15
+   ],
+   "caminho_m15_2_0": [
+    3,
+    15
+   ],
+   "caminho_m0_3_0": [
+    4,
+    15
+   ],
+   "caminho_m1_3_0": [
+    5,
+    15
+   ],
+   "caminho_m2_3_0": [
+    6,
+    15
+   ],
+   "caminho_m3_3_0": [
+    7,
+    15
+   ],
+   "caminho_m4_3_0": [
+    0,
+    16
+   ],
+   "caminho_m5_3_0": [
+    1,
+    16
+   ],
+   "caminho_m6_3_0": [
+    2,
+    16
+   ],
+   "caminho_m7_3_0": [
+    3,
+    16
+   ],
+   "caminho_m8_3_0": [
+    4,
+    16
+   ],
+   "caminho_m9_3_0": [
+    5,
+    16
+   ],
+   "caminho_m10_3_0": [
+    6,
+    16
+   ],
+   "caminho_m11_3_0": [
+    7,
+    16
+   ],
+   "caminho_m12_3_0": [
+    0,
+    17
+   ],
+   "caminho_m13_3_0": [
+    1,
+    17
+   ],
+   "caminho_m14_3_0": [
+    2,
+    17
+   ],
+   "caminho_m15_3_0": [
+    3,
+    17
+   ],
+   "caminho_m0_0_1": [
+    4,
+    17
+   ],
+   "caminho_m1_0_1": [
+    5,
+    17
+   ],
+   "caminho_m2_0_1": [
+    6,
+    17
+   ],
+   "caminho_m3_0_1": [
+    7,
+    17
+   ],
+   "caminho_m4_0_1": [
+    0,
+    18
+   ],
+   "caminho_m5_0_1": [
+    1,
+    18
+   ],
+   "caminho_m6_0_1": [
+    2,
+    18
+   ],
+   "caminho_m7_0_1": [
+    3,
+    18
+   ],
+   "caminho_m8_0_1": [
+    4,
+    18
+   ],
+   "caminho_m9_0_1": [
+    5,
+    18
+   ],
+   "caminho_m10_0_1": [
+    6,
+    18
+   ],
+   "caminho_m11_0_1": [
+    7,
+    18
+   ],
+   "caminho_m12_0_1": [
+    0,
+    19
+   ],
+   "caminho_m13_0_1": [
+    1,
+    19
+   ],
+   "caminho_m14_0_1": [
+    2,
+    19
+   ],
+   "caminho_m15_0_1": [
+    3,
+    19
+   ],
+   "caminho_m0_1_1": [
+    4,
+    19
+   ],
+   "caminho_m1_1_1": [
+    5,
+    19
+   ],
+   "caminho_m2_1_1": [
+    6,
+    19
+   ],
+   "caminho_m3_1_1": [
+    7,
+    19
+   ],
+   "caminho_m4_1_1": [
+    0,
+    20
+   ],
+   "caminho_m5_1_1": [
+    1,
+    20
+   ],
+   "caminho_m6_1_1": [
+    2,
+    20
+   ],
+   "caminho_m7_1_1": [
+    3,
+    20
+   ],
+   "caminho_m8_1_1": [
+    4,
+    20
+   ],
+   "caminho_m9_1_1": [
+    5,
+    20
+   ],
+   "caminho_m10_1_1": [
+    6,
+    20
+   ],
+   "caminho_m11_1_1": [
+    7,
+    20
+   ],
+   "caminho_m12_1_1": [
+    0,
+    21
+   ],
+   "caminho_m13_1_1": [
+    1,
+    21
+   ],
+   "caminho_m14_1_1": [
+    2,
+    21
+   ],
+   "caminho_m15_1_1": [
+    3,
+    21
+   ],
+   "caminho_m0_2_1": [
+    4,
+    21
+   ],
+   "caminho_m1_2_1": [
+    5,
+    21
+   ],
+   "caminho_m2_2_1": [
+    6,
+    21
+   ],
+   "caminho_m3_2_1": [
+    7,
+    21
+   ],
+   "caminho_m4_2_1": [
+    0,
+    22
+   ],
+   "caminho_m5_2_1": [
+    1,
+    22
+   ],
+   "caminho_m6_2_1": [
+    2,
+    22
+   ],
+   "caminho_m7_2_1": [
+    3,
+    22
+   ],
+   "caminho_m8_2_1": [
+    4,
+    22
+   ],
+   "caminho_m9_2_1": [
+    5,
+    22
+   ],
+   "caminho_m10_2_1": [
+    6,
+    22
+   ],
+   "caminho_m11_2_1": [
+    7,
+    22
+   ],
+   "caminho_m12_2_1": [
+    0,
+    23
+   ],
+   "caminho_m13_2_1": [
+    1,
+    23
+   ],
+   "caminho_m14_2_1": [
+    2,
+    23
+   ],
+   "caminho_m15_2_1": [
+    3,
+    23
+   ],
+   "caminho_m0_3_1": [
+    4,
+    23
+   ],
+   "caminho_m1_3_1": [
+    5,
+    23
+   ],
+   "caminho_m2_3_1": [
+    6,
+    23
+   ],
+   "caminho_m3_3_1": [
+    7,
+    23
+   ],
+   "caminho_m4_3_1": [
+    0,
+    24
+   ],
+   "caminho_m5_3_1": [
+    1,
+    24
+   ],
+   "caminho_m6_3_1": [
+    2,
+    24
+   ],
+   "caminho_m7_3_1": [
+    3,
+    24
+   ],
+   "caminho_m8_3_1": [
+    4,
+    24
+   ],
+   "caminho_m9_3_1": [
+    5,
+    24
+   ],
+   "caminho_m10_3_1": [
+    6,
+    24
+   ],
+   "caminho_m11_3_1": [
+    7,
+    24
+   ],
+   "caminho_m12_3_1": [
+    0,
+    25
+   ],
+   "caminho_m13_3_1": [
+    1,
+    25
+   ],
+   "caminho_m14_3_1": [
+    2,
+    25
+   ],
+   "caminho_m15_3_1": [
+    3,
+    25
+   ],
+   "caminho_m0_0_2": [
+    4,
+    25
+   ],
+   "caminho_m1_0_2": [
+    5,
+    25
+   ],
+   "caminho_m2_0_2": [
+    6,
+    25
+   ],
+   "caminho_m3_0_2": [
+    7,
+    25
+   ],
+   "caminho_m4_0_2": [
+    0,
+    26
+   ],
+   "caminho_m5_0_2": [
+    1,
+    26
+   ],
+   "caminho_m6_0_2": [
+    2,
+    26
+   ],
+   "caminho_m7_0_2": [
+    3,
+    26
+   ],
+   "caminho_m8_0_2": [
+    4,
+    26
+   ],
+   "caminho_m9_0_2": [
+    5,
+    26
+   ],
+   "caminho_m10_0_2": [
+    6,
+    26
+   ],
+   "caminho_m11_0_2": [
+    7,
+    26
+   ],
+   "caminho_m12_0_2": [
+    0,
+    27
+   ],
+   "caminho_m13_0_2": [
+    1,
+    27
+   ],
+   "caminho_m14_0_2": [
+    2,
+    27
+   ],
+   "caminho_m15_0_2": [
+    3,
+    27
+   ],
+   "caminho_m0_1_2": [
+    4,
+    27
+   ],
+   "caminho_m1_1_2": [
+    5,
+    27
+   ],
+   "caminho_m2_1_2": [
+    6,
+    27
+   ],
+   "caminho_m3_1_2": [
+    7,
+    27
+   ],
+   "caminho_m4_1_2": [
+    0,
+    28
+   ],
+   "caminho_m5_1_2": [
+    1,
+    28
+   ],
+   "caminho_m6_1_2": [
+    2,
+    28
+   ],
+   "caminho_m7_1_2": [
+    3,
+    28
+   ],
+   "caminho_m8_1_2": [
+    4,
+    28
+   ],
+   "caminho_m9_1_2": [
+    5,
+    28
+   ],
+   "caminho_m10_1_2": [
+    6,
+    28
+   ],
+   "caminho_m11_1_2": [
+    7,
+    28
+   ],
+   "caminho_m12_1_2": [
+    0,
+    29
+   ],
+   "caminho_m13_1_2": [
+    1,
+    29
+   ],
+   "caminho_m14_1_2": [
+    2,
+    29
+   ],
+   "caminho_m15_1_2": [
+    3,
+    29
+   ],
+   "caminho_m0_2_2": [
+    4,
+    29
+   ],
+   "caminho_m1_2_2": [
+    5,
+    29
+   ],
+   "caminho_m2_2_2": [
+    6,
+    29
+   ],
+   "caminho_m3_2_2": [
+    7,
+    29
+   ],
+   "caminho_m4_2_2": [
+    0,
+    30
+   ],
+   "caminho_m5_2_2": [
+    1,
+    30
+   ],
+   "caminho_m6_2_2": [
+    2,
+    30
+   ],
+   "caminho_m7_2_2": [
+    3,
+    30
+   ],
+   "caminho_m8_2_2": [
+    4,
+    30
+   ],
+   "caminho_m9_2_2": [
+    5,
+    30
+   ],
+   "caminho_m10_2_2": [
+    6,
+    30
+   ],
+   "caminho_m11_2_2": [
+    7,
+    30
+   ],
+   "caminho_m12_2_2": [
+    0,
+    31
+   ],
+   "caminho_m13_2_2": [
+    1,
+    31
+   ],
+   "caminho_m14_2_2": [
+    2,
+    31
+   ],
+   "caminho_m15_2_2": [
+    3,
+    31
+   ],
+   "caminho_m0_3_2": [
+    4,
+    31
+   ],
+   "caminho_m1_3_2": [
+    5,
+    31
+   ],
+   "caminho_m2_3_2": [
+    6,
+    31
+   ],
+   "caminho_m3_3_2": [
+    7,
+    31
+   ],
+   "caminho_m4_3_2": [
+    0,
+    32
+   ],
+   "caminho_m5_3_2": [
+    1,
+    32
+   ],
+   "caminho_m6_3_2": [
+    2,
+    32
+   ],
+   "caminho_m7_3_2": [
+    3,
+    32
+   ],
+   "caminho_m8_3_2": [
+    4,
+    32
+   ],
+   "caminho_m9_3_2": [
+    5,
+    32
+   ],
+   "caminho_m10_3_2": [
+    6,
+    32
+   ],
+   "caminho_m11_3_2": [
+    7,
+    32
+   ],
+   "caminho_m12_3_2": [
+    0,
+    33
+   ],
+   "caminho_m13_3_2": [
+    1,
+    33
+   ],
+   "caminho_m14_3_2": [
+    2,
+    33
+   ],
+   "caminho_m15_3_2": [
+    3,
+    33
+   ],
+   "caminho_m0_0_3": [
+    4,
+    33
+   ],
+   "caminho_m1_0_3": [
+    5,
+    33
+   ],
+   "caminho_m2_0_3": [
+    6,
+    33
+   ],
+   "caminho_m3_0_3": [
+    7,
+    33
+   ],
+   "caminho_m4_0_3": [
+    0,
+    34
+   ],
+   "caminho_m5_0_3": [
+    1,
+    34
+   ],
+   "caminho_m6_0_3": [
+    2,
+    34
+   ],
+   "caminho_m7_0_3": [
+    3,
+    34
+   ],
+   "caminho_m8_0_3": [
+    4,
+    34
+   ],
+   "caminho_m9_0_3": [
+    5,
+    34
+   ],
+   "caminho_m10_0_3": [
+    6,
+    34
+   ],
+   "caminho_m11_0_3": [
+    7,
+    34
+   ],
+   "caminho_m12_0_3": [
+    0,
+    35
+   ],
+   "caminho_m13_0_3": [
+    1,
+    35
+   ],
+   "caminho_m14_0_3": [
+    2,
+    35
+   ],
+   "caminho_m15_0_3": [
+    3,
+    35
+   ],
+   "caminho_m0_1_3": [
+    4,
+    35
+   ],
+   "caminho_m1_1_3": [
+    5,
+    35
+   ],
+   "caminho_m2_1_3": [
+    6,
+    35
+   ],
+   "caminho_m3_1_3": [
+    7,
+    35
+   ],
+   "caminho_m4_1_3": [
+    0,
+    36
+   ],
+   "caminho_m5_1_3": [
+    1,
+    36
+   ],
+   "caminho_m6_1_3": [
+    2,
+    36
+   ],
+   "caminho_m7_1_3": [
+    3,
+    36
+   ],
+   "caminho_m8_1_3": [
+    4,
+    36
+   ],
+   "caminho_m9_1_3": [
+    5,
+    36
+   ],
+   "caminho_m10_1_3": [
+    6,
+    36
+   ],
+   "caminho_m11_1_3": [
+    7,
+    36
+   ],
+   "caminho_m12_1_3": [
+    0,
+    37
+   ],
+   "caminho_m13_1_3": [
+    1,
+    37
+   ],
+   "caminho_m14_1_3": [
+    2,
+    37
+   ],
+   "caminho_m15_1_3": [
+    3,
+    37
+   ],
+   "caminho_m0_2_3": [
+    4,
+    37
+   ],
+   "caminho_m1_2_3": [
+    5,
+    37
+   ],
+   "caminho_m2_2_3": [
+    6,
+    37
+   ],
+   "caminho_m3_2_3": [
+    7,
+    37
+   ],
+   "caminho_m4_2_3": [
+    0,
+    38
+   ],
+   "caminho_m5_2_3": [
+    1,
+    38
+   ],
+   "caminho_m6_2_3": [
+    2,
+    38
+   ],
+   "caminho_m7_2_3": [
+    3,
+    38
+   ],
+   "caminho_m8_2_3": [
+    4,
+    38
+   ],
+   "caminho_m9_2_3": [
+    5,
+    38
+   ],
+   "caminho_m10_2_3": [
+    6,
+    38
+   ],
+   "caminho_m11_2_3": [
+    7,
+    38
+   ],
+   "caminho_m12_2_3": [
+    0,
+    39
+   ],
+   "caminho_m13_2_3": [
+    1,
+    39
+   ],
+   "caminho_m14_2_3": [
+    2,
+    39
+   ],
+   "caminho_m15_2_3": [
+    3,
+    39
+   ],
+   "caminho_m0_3_3": [
+    4,
+    39
+   ],
+   "caminho_m1_3_3": [
+    5,
+    39
+   ],
+   "caminho_m2_3_3": [
+    6,
+    39
+   ],
+   "caminho_m3_3_3": [
+    7,
+    39
+   ],
+   "caminho_m4_3_3": [
+    0,
+    40
+   ],
+   "caminho_m5_3_3": [
+    1,
+    40
+   ],
+   "caminho_m6_3_3": [
+    2,
+    40
+   ],
+   "caminho_m7_3_3": [
+    3,
+    40
+   ],
+   "caminho_m8_3_3": [
+    4,
+    40
+   ],
+   "caminho_m9_3_3": [
+    5,
+    40
+   ],
+   "caminho_m10_3_3": [
+    6,
+    40
+   ],
+   "caminho_m11_3_3": [
+    7,
+    40
+   ],
+   "caminho_m12_3_3": [
+    0,
+    41
+   ],
+   "caminho_m13_3_3": [
+    1,
+    41
+   ],
+   "caminho_m14_3_3": [
+    2,
+    41
+   ],
+   "caminho_m15_3_3": [
+    3,
+    41
+   ],
+   "grama_0_0": [
+    4,
+    41
+   ],
+   "grama_1_0": [
+    5,
+    41
+   ],
+   "grama_2_0": [
+    6,
+    41
+   ],
+   "grama_3_0": [
+    7,
+    41
+   ],
+   "grama_0_1": [
+    0,
+    42
+   ],
+   "grama_1_1": [
+    1,
+    42
+   ],
+   "grama_2_1": [
+    2,
+    42
+   ],
+   "grama_3_1": [
+    3,
+    42
+   ],
+   "grama_0_2": [
+    4,
+    42
+   ],
+   "grama_1_2": [
+    5,
+    42
+   ],
+   "grama_2_2": [
+    6,
+    42
+   ],
+   "grama_3_2": [
+    7,
+    42
+   ],
+   "grama_0_3": [
+    0,
+    43
+   ],
+   "grama_1_3": [
+    1,
+    43
+   ],
+   "grama_2_3": [
+    2,
+    43
+   ],
+   "grama_3_3": [
+    3,
+    43
    ]
   }
  },
  "pecas": {
-  "tocha": {
+  "torre_castelo": {
    "pe": [
-    5,
-    24
+    36,
+    202
    ],
    "modo": "pegada",
-   "base": 10,
+   "base": 72,
    "tamanho": [
-    10,
-    26
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "braseiro": {
-   "pe": [
-    6,
-    13
-   ],
-   "modo": "pegada",
-   "base": 11,
-   "tamanho": [
-    11,
-    16
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "barril": {
-   "pe": [
-    6,
-    14
-   ],
-   "modo": "pegada",
-   "base": 12,
-   "tamanho": [
-    12,
-    17
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "caixa": {
-   "pe": [
-    8,
-    10
-   ],
-   "modo": "pegada",
-   "base": 15,
-   "tamanho": [
-    15,
-    14
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "pilar": {
-   "pe": [
-    14,
-    53
-   ],
-   "modo": "pegada",
-   "base": 27,
-   "tamanho": [
-    27,
-    60
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "coluna": {
-   "pe": [
-    14,
-    27
-   ],
-   "modo": "pegada",
-   "base": 27,
-   "tamanho": [
-    27,
-    34
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "cristal": {
-   "pe": [
-    11,
-    26
-   ],
-   "modo": "pegada",
-   "base": 22,
-   "tamanho": [
-    22,
-    31
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "pedra_pe": {
-   "pe": [
-    8,
-    20
-   ],
-   "modo": "pegada",
-   "base": 16,
-   "tamanho": [
-    16,
-    24
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "arvore": {
-   "pe": [
-    11,
-    52
-   ],
-   "modo": "pegada",
-   "base": 22,
-   "tamanho": [
-    62,
-    58
-   ],
-   "fator": 2,
-   "ajuste": [
-    8,
-    -3
-   ]
-  },
-  "seca": {
-   "pe": [
-    16,
-    35
-   ],
-   "modo": "pegada",
-   "base": 19,
-   "tamanho": [
-    30,
-    40
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "toco": {
-   "pe": [
-    12,
-    19
-   ],
-   "modo": "pegada",
-   "base": 23,
-   "tamanho": [
-    23,
-    25
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "moita": {
-   "pe": [
-    16,
-    19
-   ],
-   "modo": "pegada",
-   "base": 31,
-   "tamanho": [
-    31,
-    27
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    4
-   ]
-  },
-  "espinho": {
-   "pe": [
-    16,
-    18
-   ],
-   "modo": "pegada",
-   "base": 29,
-   "tamanho": [
-    30,
-    25
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    3
-   ]
-  },
-  "torre": {
-   "pe": [
-    28,
-    94
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    56,
-    94
+    72,
+    220
    ],
    "fator": 1,
    "ajuste": [
@@ -686,16 +1425,16 @@
     0
    ]
   },
-  "arco": {
+  "muralha_castelo": {
    "pe": [
-    45,
-    77
+    53,
+    68
    ],
-   "modo": "base",
+   "modo": "meio_base",
    "base": 0,
    "tamanho": [
-    56,
-    77
+    106,
+    87
    ],
    "fator": 1,
    "ajuste": [
@@ -703,135 +1442,16 @@
     0
    ]
   },
-  "obelisco": {
+  "portao_castelo": {
    "pe": [
-    10,
-    38
+    51,
+    90
    ],
-   "modo": "pegada",
-   "base": 20,
-   "tamanho": [
-    20,
-    43
-   ],
-   "fator": 2,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "raiz": {
-   "pe": [
-    4,
-    11
-   ],
-   "modo": "base",
+   "modo": "meio_base",
    "base": 0,
    "tamanho": [
-    9,
-    11
-   ],
-   "fator": 4,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "capim": {
-   "pe": [
-    8,
-    10
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    16,
-    10
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "cranio": {
-   "pe": [
-    6,
-    10
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    12,
-    10
-   ],
-   "fator": 4,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "pedras": {
-   "pe": [
-    8,
-    12
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    16,
-    12
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "cogumelo": {
-   "pe": [
-    8,
-    16
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    16,
-    16
-   ],
-   "fator": 3,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "tabua": {
-   "pe": [
-    4,
-    9
-   ],
-   "modo": "base",
-   "base": 0,
-   "tamanho": [
-    14,
-    9
-   ],
-   "fator": 4,
-   "ajuste": [
-    0,
-    0
-   ]
-  },
-  "cristal_nucleo": {
-   "pe": [
-    14,
-    33
-   ],
-   "modo": "pegada",
-   "base": 29,
-   "tamanho": [
-    29,
-    40
+    103,
+    106
    ],
    "fator": 1,
    "ajuste": [
@@ -839,27 +1459,803 @@
     0
    ]
   },
-  "portal": {
+  "arco_real": {
    "pe": [
-    16,
-    34
+    25,
+    72
    ],
    "modo": "portal",
    "base": 0,
    "tamanho": [
-    28,
-    38
+    43,
+    79
    ],
-   "fator": 2,
+   "fator": 3,
    "ajuste": [
     0,
-    -12
-   ],
-   "abertura": [
-    7,
-    9,
+    0
+   ]
+  },
+  "altar_cristal": {
+   "pe": [
     18,
-    30
+    40
+   ],
+   "modo": "pegada",
+   "base": 36,
+   "tamanho": [
+    36,
+    49
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "lanterna": {
+   "pe": [
+    4,
+    44
+   ],
+   "modo": "pegada",
+   "base": 8,
+   "tamanho": [
+    17,
+    46
+   ],
+   "fator": 0.7,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "pilar_cristal": {
+   "pe": [
+    13,
+    28
+   ],
+   "modo": "pegada",
+   "base": 26,
+   "tamanho": [
+    26,
+    34
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "fonte": {
+   "pe": [
+    28,
+    44
+   ],
+   "modo": "pegada",
+   "base": 56,
+   "tamanho": [
+    56,
+    58
+   ],
+   "fator": 3,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "estatua": {
+   "pe": [
+    16,
+    59
+   ],
+   "modo": "pegada",
+   "base": 32,
+   "tamanho": [
+    32,
+    67
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "canteiro": {
+   "pe": [
+    26,
+    27
+   ],
+   "modo": "pegada",
+   "base": 49,
+   "tamanho": [
+    50,
+    39
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "sebe": {
+   "pe": [
+    18,
+    20
+   ],
+   "modo": "pegada",
+   "base": 33,
+   "tamanho": [
+    34,
+    28
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "carvalho": {
+   "pe": [
+    38,
+    84
+   ],
+   "modo": "pegada",
+   "base": 22,
+   "tamanho": [
+    76,
+    90
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "cipreste": {
+   "pe": [
+    18,
+    100
+   ],
+   "modo": "pegada",
+   "base": 11,
+   "tamanho": [
+    37,
+    103
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "arbusto_branco": {
+   "pe": [
+    30,
+    37
+   ],
+   "modo": "pegada",
+   "base": 56,
+   "tamanho": [
+    60,
+    51
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "muro_baixo": {
+   "pe": [
+    50,
+    62
+   ],
+   "modo": "pegada",
+   "base": 94,
+   "tamanho": [
+    104,
+    86
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "capim_claro": {
+   "pe": [
+    14,
+    21
+   ],
+   "modo": "base",
+   "base": 0,
+   "tamanho": [
+    29,
+    21
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "torre_kit": {
+   "pe": [
+    36,
+    138
+   ],
+   "modo": "pegada",
+   "base": 67,
+   "tamanho": [
+    74,
+    155
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "castelo_valcoroa": {
+   "pe": [
+    394,
+    263
+   ],
+   "modo": "conjunto",
+   "base": 0,
+   "tamanho": [
+    625,
+    379
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_0": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_0_a": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_0_b": {
+   "pe": [
+    16,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_0_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_0": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_0_a": {
+   "pe": [
+    16,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_0_b": {
+   "pe": [
+    23,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_0_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_1": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_1_a": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_1_b": {
+   "pe": [
+    16,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_1_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_1": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_1_a": {
+   "pe": [
+    16,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_1_b": {
+   "pe": [
+    23,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_1_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_2": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_2_a": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_2_b": {
+   "pe": [
+    16,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_2_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_2": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_2_a": {
+   "pe": [
+    16,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_2_b": {
+   "pe": [
+    23,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_2_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_3": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_3_a": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_3_b": {
+   "pe": [
+    16,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_x_3_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_3": {
+   "pe": [
+    16,
+    21
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    32,
+    29
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_3_a": {
+   "pe": [
+    16,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    42
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_3_b": {
+   "pe": [
+    23,
+    22
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    39,
+    33
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
+   ]
+  },
+  "mureta_z_3_ab": {
+   "pe": [
+    23,
+    34
+   ],
+   "modo": "jardim",
+   "base": 0,
+   "tamanho": [
+    46,
+    45
+   ],
+   "fator": 1,
+   "ajuste": [
+    0,
+    0
    ]
   }
  }

@@ -165,6 +165,9 @@ Todo bioma tem as mesmas vagas, cerca de 35 peças, o que facilita planejar e co
 
 ## 7. Decisões do Pedro (pendentes)
 
+**Decidido em 13/11/2026:** o cenário é uma ilha sem fundo, com o marco da região atrás do núcleo (opção C).
+A forma padrão de fazer cada região está em `docs/receita-de-cena.md`. O molde de 35 peças da seção 5 fica substituído pelo de lá.
+
 1. Biomas: definido pelo Pedro (04/11) que cada região é um lugar. Falta aprovar as zonas, a geografia (seções 2 e 3) e a ordem de trabalho.
 2. Como o bioma muda numa run:
    - (a) um bioma por run;

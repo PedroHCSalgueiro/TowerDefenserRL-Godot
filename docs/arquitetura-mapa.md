@@ -93,6 +93,12 @@ World2D (Node2D, y_sort_enabled)
 
 ## 6. Teste 2D: primeira versão (05/11)
 
+> **Substituído em 12/11.** A cena montada por regras (`teste_mapa_2d`, `render2d/`, `data/scenery2d*.json`) saiu do
+> projeto e fica no histórico do git; os arquivos que nunca foram commitados estão em
+> `Arte/_arquivo/godot_cena_por_regras_2026-11-12.zip`. Hoje a cena do Valcoroa é feita à mão: `scenes/valcoroa.tscn`,
+> montada por `dev/prototipos/valcoroa/montar_valcoroa.gd`, com os assets em `assets/cenario/valcoroa/mapa2d/`
+> (gerador: `python tools/arte/gerar_tiles_2d.py`). Esta seção fica como registro.
+
 **Como abrir:** `scenes/teste_mapa_2d.tscn`. O jogo não mudou.
 
 **Arquivos:**
