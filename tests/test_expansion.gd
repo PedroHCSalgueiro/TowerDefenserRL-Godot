@@ -106,7 +106,7 @@ func test_starts_with_the_fixed_zigzag_base() -> void:
 	var map := data.build_map()
 	assert_eq(map.id, "viradas-01")
 	assert_eq([map.width, map.height], [94, 115], "folga para 6 paredes de até 13 casas (ligação + pedaço)")
-	assert_eq(map.nexus, Vector2i(1, 54))
+	assert_eq(map.nexus, Vector2i(0, 57), "núcleo no meio da borda de trás, em frente à porta do castelo")
 	assert_eq(map.entrance, Vector2i(10, 57), "os inimigos saem da porta da frente, na borda da base")
 	assert_eq(map.path_cells.size(), 31, "zigue-zague fixo da porta até o núcleo")
 	assert_eq(_touches(map.path_cells), 0)
