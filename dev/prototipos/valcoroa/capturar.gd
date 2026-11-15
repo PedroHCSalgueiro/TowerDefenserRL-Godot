@@ -13,6 +13,11 @@ func _initialize() -> void:
 			cena = a.trim_prefix("--cena=")
 		elif a.begins_with("--saida="):
 			_saida = a.trim_prefix("--saida=")
+		elif a.begins_with("--tamanho="):
+			# print maior que a tela do jogo, 1 pixel da tela = 1 pixel do print (sem esticar)
+			var t := a.trim_prefix("--tamanho=").split("x")
+			root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+			root.size = Vector2i(int(t[0]), int(t[1]))
 	root.add_child((load(cena) as PackedScene).instantiate())
 
 

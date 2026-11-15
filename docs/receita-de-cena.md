@@ -64,6 +64,9 @@ Cada passo tem o seu "pronto quando" e só segue com o sim do Pedro.
 6. **Prévia por script:** marco + base + 2 pedaços, vestidos pelas regras da seção 3.
    *Pronto quando:* o Pedro aprova a imagem.
 7. **Godot:** registrar as peças e ligar as regras ao mapa de verdade, uma camada por vez.
+   *Feito no Valcoroa (15/11):* `tools/arte/gerar_ilha_valcoroa.py` registra as peças; as regras ficam em
+   `data/cenario2d/<região>.json`; `render2d/ilha_layout.gd` faz a planta e `render2d/ilha_view.gd` desenha.
+   Para uma região nova, basta um arquivo de regras e as peças dela.
 
 ## 6. O que se constrói uma vez só
 

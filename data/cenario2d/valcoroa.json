@@ -1,0 +1,57 @@
+{
+  "_doc": "Regras de vestir a ilha do Valcoroa (docs/receita-de-cena.md, seção 3). Posições em casas. 'recuo' é a distância da peça para dentro da ilha, a partir do meio da casa da moldura (positivo = para a ilha, negativo = para fora). Nas listas de peças: [peça, posição ao longo do trecho, recuo, virar]. 'virar' vale para os trechos que correm em x; nos que correm em z o desenho fica do outro jeito.",
+  "pecas": "res://assets/cenario/valcoroa/ilha/",
+  "vazio": "#1b2440",
+  "semente": 42,
+  "marco": {
+    "_doc": "Bloco atrás da base, com a mesma largura dela. Posições relativas ao canto (0, 0) da base; o núcleo fica em (0, 5).",
+    "profundidade": 10,
+    "praca": [[-3, 2], [-1, 8]],
+    "pecas": [
+      ["castelo", -3.5, 8.5, false, 0.2],
+      ["estatua", -2.4, 3.2, false, 1.5],
+      ["estatua", -2.4, 7.2, false, 1.5],
+      ["estandarte", -1.2, 2.4, false, 1.0],
+      ["estandarte", -1.2, 8.2, false, 1.0],
+      ["braseiro", -0.4, 3.6, false, 0.0],
+      ["braseiro", -0.4, 6.4, false, 0.0]
+    ]
+  },
+  "nucleo": "cristal",
+  "atras": {
+    "_doc": "Lados de cima da tela. Torre nas divisas dos pedaços, pilar nas pontas, mureta contínua e um grupo de enfeites por trecho.",
+    "divisa": "torre",
+    "ponta": "pilar_tocha",
+    "borda": {"peca": "mureta", "inicio": 0.8, "comprimento": 3.8, "passoMax": 4.4, "recuo": -0.22, "virar": true},
+    "grupos": [
+      [["urna", 1.4, 0.4, false], ["cipreste", 2.2, 0.3, false], ["cipreste", 3.3, 0.25, false], ["fonte", 4.5, 0.45, false], ["banco", 6.4, 0.4, true], ["poste", 7.6, 0.4, false], ["canteiro", 9.2, 0.45, true], ["cipreste", 10.4, 0.3, false]],
+      [["urna", 1.0, 0.4, false], ["bau", 2.0, 0.45, false], ["carruagem", 3.8, 0.45, false], ["cipreste", 4.9, 0.25, false], ["poste", 5.6, 0.4, false], ["bau", 6.4, 0.45, false], ["sebe", 7.2, 0.45, false], ["estandarte", 8.8, 0.4, false], ["cipreste", 9.6, 0.25, false], ["cipreste", 10.3, 0.3, false]],
+      [["cipreste", 0.8, 0.3, false], ["sebe", 1.6, 0.45, false], ["canteiro", 2.4, 0.45, true], ["cipreste", 3.3, 0.25, false], ["estatua", 4.2, 0.4, false], ["banco", 5.8, 0.4, true], ["cipreste", 6.7, 0.25, false], ["fonte", 7.8, 0.45, false], ["poste", 9.4, 0.4, false], ["urna", 10.0, 0.4, false]]
+    ],
+    "atrasDoMarco": [["cipreste", 1.2, 0.3, false], ["cipreste", 5.5, 0.3, false], ["cipreste", 9.2, 0.3, false]]
+  },
+  "frente": {
+    "_doc": "Lados de baixo da tela: só peças baixas, numa sequência que se repete. Pilar nas divisas e nas pontas.",
+    "divisa": "pilar_tocha",
+    "ponta": "pilar_tocha",
+    "recuo": 0.3,
+    "inicio": 1.5,
+    "passo": 1.8,
+    "folga": 0.9,
+    "sequencia": [["sebe", false], ["canteiro", false], ["urna", false], ["sebe", false], ["canteiro", false], ["bau", false], ["sebe", false], ["banco", true]]
+  },
+  "entrada": {"_doc": "Casa da moldura por onde os inimigos entram: vira caminho, sem enfeite perto, com braseiros dos lados.", "peca": "braseiro", "lado": 1.2, "folga": 2.4, "recuo": 0.1},
+  "chao": {
+    "_doc": "Manchas de grama clara e escura (ruído em pixels da arte) e detalhes de chão por casa.",
+    "manchaFrequencia": 0.0075,
+    "manchaEscala": 1.3,
+    "claro": [1.10, 1.10, 0.92],
+    "escuro": [0.84, 0.90, 0.88],
+    "floresMoldura": [2, 3, 3, 4],
+    "floresJogo": [0, 0, 1, 1, 2, 3],
+    "manchaFlorida": 0.25,
+    "extraFlorida": 2,
+    "chanceLaje": 0.06,
+    "chanceFranja": 0.7
+  }
+}

@@ -1,0 +1,190 @@
+{
+ "tile": [
+  48,
+  24
+ ],
+ "pecas": {
+  "castelo": {
+   "tamanho": [
+    480,
+    500
+   ],
+   "pe": [
+    235,
+    453
+   ]
+  },
+  "cristal": {
+   "tamanho": [
+    56,
+    80
+   ],
+   "pe": [
+    27,
+    72
+   ]
+  },
+  "mureta": {
+   "tamanho": [
+    144,
+    96
+   ],
+   "pe": [
+    125,
+    34
+   ]
+  },
+  "pilar_tocha": {
+   "tamanho": [
+    48,
+    64
+   ],
+   "pe": [
+    24,
+    54
+   ]
+  },
+  "torre": {
+   "tamanho": [
+    64,
+    112
+   ],
+   "pe": [
+    32,
+    96
+   ]
+  },
+  "estatua": {
+   "tamanho": [
+    48,
+    76
+   ],
+   "pe": [
+    21,
+    69
+   ]
+  },
+  "cipreste": {
+   "tamanho": [
+    40,
+    104
+   ],
+   "pe": [
+    20,
+    98
+   ]
+  },
+  "estandarte": {
+   "tamanho": [
+    48,
+    84
+   ],
+   "pe": [
+    24,
+    78
+   ]
+  },
+  "fonte": {
+   "tamanho": [
+    72,
+    64
+   ],
+   "pe": [
+    36,
+    46
+   ]
+  },
+  "canteiro": {
+   "tamanho": [
+    80,
+    56
+   ],
+   "pe": [
+    40,
+    44
+   ]
+  },
+  "sebe": {
+   "tamanho": [
+    72,
+    56
+   ],
+   "pe": [
+    35,
+    43
+   ]
+  },
+  "braseiro": {
+   "tamanho": [
+    40,
+    48
+   ],
+   "pe": [
+    20,
+    40
+   ]
+  },
+  "banco": {
+   "tamanho": [
+    56,
+    40
+   ],
+   "pe": [
+    28,
+    31
+   ]
+  },
+  "bau": {
+   "tamanho": [
+    40,
+    40
+   ],
+   "pe": [
+    19,
+    32
+   ]
+  },
+  "urna": {
+   "tamanho": [
+    32,
+    48
+   ],
+   "pe": [
+    15,
+    44
+   ]
+  },
+  "carruagem": {
+   "tamanho": [
+    64,
+    56
+   ],
+   "pe": [
+    32,
+    46
+   ]
+  },
+  "poste": {
+   "tamanho": [
+    32,
+    60
+   ],
+   "pe": [
+    16,
+    53
+   ]
+  }
+ },
+ "saia": {
+  "altura": 16,
+  "variantes": 4
+ },
+ "detalhes": [
+  "flor_branca",
+  "flor_azul",
+  "tufo",
+  "pedrinha",
+  "petalas",
+  "laje_solta"
+ ]
+}
