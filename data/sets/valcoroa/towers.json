@@ -252,7 +252,7 @@
         "kind": "trap",
         "radius": 0.5,
         "damagePercent": 300,
-        "maxTraps": 4
+        "maxTraps": 0
       },
       "targetMode": "first",
       "trigger": {

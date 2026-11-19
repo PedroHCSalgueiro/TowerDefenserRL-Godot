@@ -28,7 +28,8 @@ class TowerType:
 	var range: float
 	var projectile_speed: float
 	## Tiro único ({"kind": "single"}), em área ({"kind": "area", "radius": float}) ou armadilha
-	## ({"kind": "trap", "radius", "damagePercent", "maxTraps"}: estrepes no caminho, sem projétil).
+	## ({"kind": "trap", "radius", "damagePercent", "maxTraps"}: estrepes no caminho, sem projétil;
+	## `maxTraps` é o teto de estrepes vivos por torre, 0 = sem teto).
 	var shot: Dictionary
 	var target_mode: String
 	## TriggerData.TriggerDef ou null.
@@ -118,6 +119,12 @@ static func game_data() -> TowerData:
 
 static func _is_positive(v: Variant) -> bool:
 	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and is_finite(float(v)) and float(v) > 0.0
+
+
+## Contagem: inteiro maior ou igual a zero (o JSON traz números como float).
+static func _is_count(v: Variant) -> bool:
+	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and is_finite(float(v)) and float(v) >= 0.0 \
+			and float(v) == floorf(float(v))
 
 
 ## Valida os dados das torres. Erro claro (push_error + null) em vez de NaN no meio da run.
@@ -287,10 +294,10 @@ static func _parse_shot(id: String, raw: Variant) -> Dictionary:
 	if raw is Dictionary and raw.get("kind") == "area" and _is_positive(raw.get("radius")):
 		return {"kind": "area", "radius": float(raw["radius"])}
 	if raw is Dictionary and raw.get("kind") == "trap" and _is_positive(raw.get("radius")) \
-			and _is_positive(raw.get("damagePercent")) and _is_positive(raw.get("maxTraps")):
+			and _is_positive(raw.get("damagePercent")) and _is_count(raw.get("maxTraps")):
 		return {"kind": "trap", "radius": float(raw["radius"]), "damagePercent": float(raw["damagePercent"]),
 				"maxTraps": int(raw["maxTraps"])}
-	push_error('Torre inválida: "%s" tem "shot" inválido (single, area com radius > 0, ou trap com radius, damagePercent e maxTraps)' % id)
+	push_error('Torre inválida: "%s" tem "shot" inválido (single, area com radius > 0, ou trap com radius, damagePercent e maxTraps inteiro >= 0)' % id)
 	return {}
 
 

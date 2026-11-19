@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## Onde: a posição do caminho terrestre, dentro do alcance da torre, mais perto do núcleo que ainda
 ## não tem armadilha por perto ("última linha de defesa", como no Notion). Cada torre tem um teto de
-## armadilhas vivas de cada tipo; no teto, não põe mais (o ataque espera pronto).
+## armadilhas vivas de cada tipo (`max_traps`; 0 = sem teto, só o espaço livre no alcance limita); no
+## teto, não põe mais (o ataque espera pronto).
 
 ## Passo, em casas, da busca de um ponto livre ao longo da rota.
 const SEARCH_STEP := 0.5
@@ -20,11 +21,11 @@ static func owned_count(state: Object, tower_id: int, kind: String) -> int:
 
 
 ## Põe uma armadilha de `kind` no melhor ponto livre. Devolve se pôs (teto cheio ou nenhum ponto livre
-## no alcance = false).
+## no alcance = false). `max_traps` 0 = sem teto.
 static func place_trap(ctx: TickContext, routes: Dictionary, tower: Tower, type: TowerData.TowerType,
 		kind: String, damage: float, hold_ticks: int, radius: float, max_traps: int) -> bool:
 	var state := ctx.state
-	if owned_count(state, tower.id, kind) >= max_traps:
+	if max_traps > 0 and owned_count(state, tower.id, kind) >= max_traps:
 		return false
 	var route: Route = routes["ground"]
 	var point := MutablePoint.new()

@@ -272,7 +272,7 @@ func test_mabel_poe_estrepes_e_armadilha_de_urso_e_os_inimigos_pisam() -> void:
 	sim.enqueue({"type": "debugSetStress", "stress": {"count": 40, "layout": "spread"}})
 	var placed := {"caltrop": 0, "bear": 0}
 	var sprung := {"caltrop": 0, "bear": 0}
-	var max_alive := 0
+	var max_bears := 0
 	for i in 1500:
 		sim.step()
 		for e: Dictionary in sim.drain_events():
@@ -283,11 +283,26 @@ func test_mabel_poe_estrepes_e_armadilha_de_urso_e_os_inimigos_pisam() -> void:
 				assert_lte(sqrt(dx * dx + dy * dy), 3.0 + 1e-9, "a armadilha fica dentro do alcance")
 			elif e["type"] == "trapSprung":
 				sprung[e["kind"]] += 1
-		max_alive = maxi(max_alive, sim.state.traps.size())
+		max_bears = maxi(max_bears, sim.state.traps.filter(func(t: Trap) -> bool: return t.kind == "bear").size())
 	assert_gt(placed["caltrop"], 0, "estrepes")
 	assert_gt(placed["bear"], 0, "armadilha de urso")
 	assert_gt(sprung["caltrop"], 0, "um inimigo pisou nos estrepes")
-	assert_lte(max_alive, 4 + 2, "o teto de armadilhas vivas vale")
+	assert_lte(max_bears, 2, "o teto de armadilhas de urso vale")
+
+
+func test_estrepes_da_mabel_nao_tem_teto() -> void:
+	# Sem inimigo pisando, os estrepes se acumulam: só o espaço livre no alcance limita.
+	var sim := _sim("mabel-sem-teto")
+	var cell: Vector2i = WaveBot.bot_cells(_map)[0]
+	sim.enqueue({"type": "placeTower", "towerType": "mabel", "x": cell.x, "y": cell.y})
+	_run(sim, 900)
+	var caltrops: Array = sim.state.traps.filter(func(t: Trap) -> bool: return t.kind == "caltrop")
+	assert_gt(caltrops.size(), 4, "passa do teto antigo de 4")
+	for i in caltrops.size():
+		for j in range(i + 1, caltrops.size()):
+			var dx: float = caltrops[i].x - caltrops[j].x
+			var dy: float = caltrops[i].y - caltrops[j].y
+			assert_gt(sqrt(dx * dx + dy * dy), 0.75 - 1e-9, "os estrepes não se empilham no mesmo ponto")
 
 
 func test_armadilha_de_urso_prende_e_faz_sangrar() -> void:

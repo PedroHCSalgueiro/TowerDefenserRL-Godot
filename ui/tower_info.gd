@@ -222,9 +222,11 @@ static func describe_tower(type: TowerData.TowerType, star: int, classes: ClassD
 		damage = (type.damage * float(type.passive["stars"][mini(s, type.passive["stars"].size()) - 1]["attackDamagePercent"])) / 100.0
 	var area := ", área de raio %s" % fmt(type.shot["radius"]) if type.shot["kind"] == "area" else ""
 	if type.attacks and type.shot["kind"] == "trap":
-		info.attack = "Estrepes no caminho: dano %s · %s/s · alcance %s · até %s no chão" % [
-				fmt(damage * type.shot["damagePercent"] / 100.0), _plural(type.shots_per_second, "tiro", "tiros"), fmt(type.range),
-				_plural(type.shot["maxTraps"], "estrepe", "estrepes")]
+		var cap := "sem limite no chão"
+		if int(type.shot["maxTraps"]) > 0:
+			cap = "até %s no chão" % _plural(type.shot["maxTraps"], "estrepe", "estrepes")
+		info.attack = "Estrepes no caminho: dano %s · %s/s · alcance %s · %s" % [
+				fmt(damage * type.shot["damagePercent"] / 100.0), _plural(type.shots_per_second, "tiro", "tiros"), fmt(type.range), cap]
 	elif type.attacks:
 		info.attack = "Dano %s · %s/s · alcance %s%s" % [fmt(damage), _plural(type.shots_per_second, "tiro", "tiros"), fmt(type.range), area]
 	else:
