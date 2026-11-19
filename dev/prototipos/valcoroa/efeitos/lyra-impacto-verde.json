@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "lyra-impacto-verde 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 1.png",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 2.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 3.png",
+   "frame": {
+    "x": 0,
+    "y": 49,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 4.png",
+   "frame": {
+    "x": 64,
+    "y": 49,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 5.png",
+   "frame": {
+    "x": 128,
+    "y": 49,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 6.png",
+   "frame": {
+    "x": 0,
+    "y": 98,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  },
+  {
+   "filename": "lyra-impacto-verde 7.png",
+   "frame": {
+    "x": 64,
+    "y": 98,
+    "w": 64,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.5102040816326531
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "lyra-impacto-verde.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 192,
+   "h": 147
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 33,
+   "y": 25
+  },
+  "frameTags": [
+   {
+    "name": "lyra-impacto-verde",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

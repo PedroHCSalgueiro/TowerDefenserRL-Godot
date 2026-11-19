@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "aldric-projetil-de-luz 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 1.png",
+   "frame": {
+    "x": 69,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 2.png",
+   "frame": {
+    "x": 138,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 3.png",
+   "frame": {
+    "x": 0,
+    "y": 31,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 4.png",
+   "frame": {
+    "x": 69,
+    "y": 31,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 5.png",
+   "frame": {
+    "x": 138,
+    "y": 31,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 6.png",
+   "frame": {
+    "x": 0,
+    "y": 62,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  },
+  {
+   "filename": "aldric-projetil-de-luz 7.png",
+   "frame": {
+    "x": 69,
+    "y": 62,
+    "w": 69,
+    "h": 31
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 31
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 31
+   },
+   "pivot": {
+    "x": 0.7681159420289855,
+    "y": 0.4838709677419355
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "aldric-projetil-de-luz.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 207,
+   "h": 93
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 53,
+   "y": 15
+  },
+  "frameTags": [
+   {
+    "name": "aldric-projetil-de-luz",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}
