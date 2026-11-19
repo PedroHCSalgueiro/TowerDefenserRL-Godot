@@ -9,7 +9,7 @@ Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`P
 - Plano do porte: `docs/plano-porte-godot.md`.
 - Direção aprovada para cenários: `docs/direcao-visual-cenario.md`.
 - Proposta de biomas, transições e relevo, com decisões pendentes: `docs/plano-cenario.md`.
-- Mini-GDD (regras do jogo): https://app.notion.com/p/3e4c656560ae81f4b23dc4c4ece91da4
+- Mini-GDD (regras do jogo; página índice com visão, pilares e loops): https://app.notion.com/p/3e4c656560ae81f4b23dc4c4ece91da4. Os sistemas ficam em subpáginas dele, com a numeração original ("Sistema 4" = Estrelas): Sistema 1 (torres, classes, gatilhos); Sistemas 2 a 5 (economia, loja, estrelas, núcleo); Sistemas 6 e 7 (hordas, mapa que cresce); Sistemas 8 a 10 (relíquias, Laboratório, recompensas); Ritmo, Jogador, Escopo e Protótipo 1; Mira, projéteis e decisões de design; Em aberto e Riscos; Histórico de mudanças.
 - Documento Técnico (arquitetura original do Phaser): https://app.notion.com/p/3e5c656560ae81e991d3fc03b62227a4
 - Diário de Desenvolvimento: https://app.notion.com/p/3e5c656560ae811f9631fdd9de2301f0
 - Teste Godot: https://app.notion.com/p/3f9c656560ae81fb8a12ce9a4607b871
@@ -17,7 +17,7 @@ Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`P
 - Guia de Estilo Visual — Personagens: https://app.notion.com/p/3fac656560ae8150933de77457155594
 - Regras de estilo para agente de imagem (cenário e peças): https://app.notion.com/p/40fc656560ae81e9b794ce92ae48269d
 
-Se fontes divergirem, use esta precedência: decisão explícita mais recente do Pedro; Mini-GDD para regras de jogo; direção visual aprovada para arte; comportamento do Phaser para tarefas de porte/paridade; arquitetura e convenções deste arquivo para implementação. Propostas marcadas como pendentes não são decisões aprovadas. Se a divergência mudar o resultado do jogo ou a direção aprovada, explique e pergunte antes de decidir.
+Se fontes divergirem, use esta precedência: decisão explícita mais recente do Pedro; Mini-GDD para regras de jogo; direção visual aprovada para arte; comportamento do Phaser para tarefas de porte/paridade; arquitetura e convenções deste arquivo para implementação. Propostas marcadas como pendentes não são decisões aprovadas, e itens da subpágina "Em aberto" nunca valem como decisão. Se a divergência mudar o resultado do jogo ou a direção aprovada, explique e pergunte antes de decidir.
 
 ## Como trabalhar e tomar decisões
 
@@ -83,6 +83,7 @@ Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando
 
 - Evite carregar arquivos grandes ou binários sem necessidade. Para imagens, prefira uma versão reduzida (cerca de 1000 px) quando suficiente. Leia apenas trechos relevantes de arquivos grandes, mas consulte o conteúdo necessário para tomar uma decisão segura.
 - Não leia `data/waves.json`, `tests/golden/`, `addons/gut/`, `.godot/`, `build/` ou arquivos de personagens em massa sem relação com a tarefa; esses caminhos podem conter arquivos extensos ou gerados. Leia-os quando forem essenciais ao pedido ou à investigação.
+- No Notion, leia só a subpágina do Mini-GDD do sistema que a tarefa cita; não leia o Mini-GDD inteiro, a "cópia até 13/10", o Conceito nem o Histórico de mudanças sem necessidade.
 - Trabalhe na raiz deste repositório; não faça buscas na pasta pai sem necessidade explícita.
 - Não abra subagentes, a menos que Pedro peça.
 
