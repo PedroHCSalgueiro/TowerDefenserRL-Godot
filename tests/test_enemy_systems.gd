@@ -71,17 +71,36 @@ func test_guarda_a_posicao_do_tick_anterior_para_interpolar() -> void:
 	assert_eq([enemy.x, enemy.y], [3.0, 1.5])
 
 
-func test_o_voador_vai_em_linha_reta() -> void:
+func _by_type(sim: Simulation) -> Dictionary:
+	var found := {}
+	for e in EnemySim.active_enemies(sim.state):
+		found[e.type] = e
+	return found
+
+
+func test_o_voador_segue_o_caminho_como_quem_anda() -> void:
 	var sim := EnemySim.make_sim()
 	EnemySim.spawn(sim, "walker")
 	EnemySim.spawn(sim, "flyer")
+	EnemySim.run(sim, 14)  # distância 3,5: já desceu na curva do caminho
+	var found := _by_type(sim)
+	var walker: Enemy = found["walker"]
+	var flyer: Enemy = found["flyer"]
+	assert_eq(flyer.distance, walker.distance)
+	assert_eq([flyer.x, flyer.y], [3.0, 1.5], "na mesma casa do caminho que o de chão")
+	assert_eq([flyer.x, flyer.y], [walker.x, walker.y])
+	assert_eq(flyer.route_length, 7.0, "chega ao núcleo pelo caminho inteiro")
+
+
+func test_com_follows_path_falso_o_voador_vai_em_linha_reta() -> void:
+	var sim := EnemySim.make_sim()
+	EnemySim.spawn(sim, "walker")
+	EnemySim.spawn(sim, "straightFlyer")
 	EnemySim.run(sim, 4)
-	var flyer: Enemy
-	for e in EnemySim.active_enemies(sim.state):
-		if e.type == "flyer":
-			flyer = e
+	var flyer: Enemy = _by_type(sim)["straightFlyer"]
 	assert_almost_eq(flyer.y, 1.0 + 2.0 * flyer.x, 1e-12)
 	assert_eq(flyer.distance, 1.0)
+	assert_almost_eq(flyer.route_length, sqrt(5.0), 1e-12)
 
 
 func test_elite_tem_vida_multiplicada_e_anda_mais_devagar() -> void:

@@ -46,7 +46,7 @@ static func _shift_line(state: Object, routes: Dictionary, line: int, added: flo
 	for enemy: Enemy in state.enemies.slots:
 		if not enemy.active or enemy.entrance != line or enemy.route == null:
 			continue
-		var route: Route = routes[Route.key_for(enemy.type_data.movement, line)]
+		var route: Route = routes[Route.key_for(enemy.type_data.route_kind, line)]
 		enemy.distance += added
 		enemy.route = route
 		enemy.route_length = route.length

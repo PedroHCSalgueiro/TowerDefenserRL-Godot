@@ -281,6 +281,35 @@ func test_enemies_keep_their_place_when_the_second_line_grows() -> void:
 	_assert_on_route(enemy)
 
 
+func test_flyers_follow_each_line_and_keep_their_place_when_it_grows() -> void:
+	var s := _sim("moldes-voador")
+	var sim: Simulation = s["sim"]
+	var map: SimMap = s["map"]
+	_walls(sim, data.forward_only_walls)
+	_open(sim, true)
+	_choose(sim, 0)
+	var routes := Route.build_routes(map)
+	var ctx := TickContext.new(sim.state, sim.rng, [], [], EventBus.new())
+	var enemies := EnemyData.game_data()
+	var main := EnemySystems.spawn_enemy(ctx, routes, enemies, "flying", 3.0)
+	var second := EnemySystems.spawn_enemy(ctx, routes, enemies, "flying", 3.0, 1.0, 0, false, 1)
+	assert_eq(main.route_length, float(map.path_cells.size() - 1), "voador da linha principal no caminho")
+	assert_eq(Vector2(main.x, main.y), Vector2(map.path_cells[3]))
+	assert_eq(second.route_length, float(map.entrance_path(1).size() - 1), "voador da entrada nova no caminho dela")
+	assert_eq(Vector2(second.x, second.y), Vector2(map.entrance_path(1)[3]))
+	var before := second.distance
+	_open(sim)
+	var screen: ExpansionState.ExpansionScreen = sim.state.expansion.screen
+	var index := -1
+	for i in screen.options.size():
+		if String(screen.options[i]).begins_with("1:"):
+			index = i
+	_choose(sim, index)
+	assert_gt(second.distance, before + 5.0, "a parede caiu na linha dele: ganhou as casas novas")
+	assert_eq(second.route_length, float(map.entrance_path(1).size() - 1), "e segue o caminho novo")
+	_assert_on_route(second)
+
+
 func test_timeout_picks_automatically() -> void:
 	var s := _sim()
 	var sim: Simulation = s["sim"]

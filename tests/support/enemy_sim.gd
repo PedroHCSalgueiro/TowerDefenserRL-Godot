@@ -9,7 +9,8 @@ const STEP := 0.25
 
 
 ## Entra em (0,1), vai até (3,1), desce até (3,3) e termina no núcleo em (1,3).
-## Rota terrestre: 7 casas. Rota aérea: reta de (0,1) a (1,3), √5 casas.
+## Rota terrestre: 7 casas. Rota aérea: reta de (0,1) a (1,3), √5 casas. O `flyer` voa pelo caminho (o
+## padrão do jogo); o `straightFlyer` voa reto (`followsPath: false`, como no Phaser).
 static func small_map() -> SimMap:
 	return SimMap.load_map({
 		"id": "small", "width": 5, "height": 4,
@@ -24,6 +25,8 @@ static func test_enemies() -> EnemyData:
 		"types": {
 			"walker": {"hp": 10, "speed": 2, "armor": 0, "nexusDamage": 2, "gold": 1, "movement": "ground"},
 			"flyer": {"hp": 10, "speed": 2, "armor": 0, "nexusDamage": 1, "gold": 1, "movement": "air"},
+			"straightFlyer": {"hp": 10, "speed": 2, "armor": 0, "nexusDamage": 1, "gold": 1, "movement": "air",
+					"followsPath": false},
 			"tank": {"hp": 10, "speed": 2, "armor": 50, "nexusDamage": 3, "gold": 2, "movement": "ground"},
 			"titan": {"hp": 100, "speed": 2, "armor": 50, "nexusDamage": 5, "gold": 5, "movement": "ground", "boss": true},
 			"brick": {"hp": 1e9, "speed": 2, "armor": 0, "nexusDamage": 2, "gold": 0, "movement": "ground"},

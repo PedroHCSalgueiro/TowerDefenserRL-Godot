@@ -38,7 +38,8 @@
       "armor": 0,
       "nexusDamage": 1,
       "gold": 0,
-      "movement": "air"
+      "movement": "air",
+      "followsPath": true
     },
     "boss": {
       "hp": 1800,

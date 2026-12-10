@@ -14,11 +14,24 @@ const DIR := "res://tests/golden/"
 ## (ouro só no fim da onda, 15 + 1 × onda). A economia do jogo mudou (ouro por abate, T-ouro-por-abate);
 ## a paridade dos demais sistemas continua provada com esta. O mesmo vale para as ondas: `waves_phaser.json`
 ## é o `data/waves.json` de antes das hordas apertadas do início da run (quantidades e espaçamento novos).
+## E os inimigos: no Phaser o voador ia reto da entrada ao núcleo; no jogo ele segue o caminho (decisão de
+## 29/11/2026), então aqui todo voador volta a ter `followsPath: false`.
 static func phaser_options() -> Dictionary:
+	var enemies := phaser_enemies()
 	return {
+		"enemies": enemies,
 		"economy": EconomyData.load_data(load_json("economy_phaser.json")),
-		"waves": WaveData.load_data(load_json("waves_phaser.json"), EnemyData.game_data()),
+		"waves": WaveData.load_data(load_json("waves_phaser.json"), enemies),
 	}
+
+
+## `data/enemies.json` com o trajeto do Phaser: os voadores (`movement: "air"`) vão reto até o núcleo.
+static func phaser_enemies() -> EnemyData:
+	var raw: Dictionary = DataLoader.load_json("enemies.json").duplicate(true)
+	for id: String in raw["types"]:
+		if raw["types"][id]["movement"] == "air":
+			raw["types"][id]["followsPath"] = false
+	return EnemyData.load_data(raw)
 
 
 static func load_json(file_name: String) -> Variant:

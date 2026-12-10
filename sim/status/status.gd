@@ -77,7 +77,7 @@ static func move_to(enemy: Enemy, target: float, rules: Dictionary, routes: Dict
 	if enemy.elite:
 		var cap := float(rules.get("eliteMaxCells", absf(delta)))
 		delta = clampf(delta, -cap, cap)
-	var route: Route = enemy.route if enemy.route != null else routes[type.movement]
+	var route: Route = enemy.route if enemy.route != null else routes[type.route_kind]
 	enemy.distance = clampf(enemy.distance + delta, 0.0, route.length)
 	route.sample_into(enemy.distance, enemy)
 	enemy.seg = route.find_segment(enemy.distance)
@@ -101,7 +101,7 @@ static func push(enemy: Enemy, cells: float, rules: Dictionary, routes: Dictiona
 	var amount := minf(cells, float(rules.get("eliteMaxCells", cells))) if enemy.elite else cells
 	var before := enemy.distance
 	enemy.distance = maxf(0.0, enemy.distance - amount)
-	var route: Route = enemy.route if enemy.route != null else routes[type.movement]
+	var route: Route = enemy.route if enemy.route != null else routes[type.route_kind]
 	route.sample_into(enemy.distance, enemy)
 	# O cursor do movimento só anda para a frente: volta a buscar o segmento.
 	enemy.seg = route.find_segment(enemy.distance)

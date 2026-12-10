@@ -23,7 +23,7 @@ static func spawn_enemy(ctx: TickContext, routes: Dictionary, data: EnemyData, e
 	enemy.hp = type.hp * hp_multiplier * (data.elite_hp_multiplier if elite else 1.0)
 	enemy.max_hp = enemy.hp
 	enemy.distance = distance
-	var route: Route = routes[Route.key_for(type.movement, entrance)]
+	var route: Route = routes[Route.key_for(type.route_kind, entrance)]
 	route.sample_into(distance, enemy)
 	enemy.entrance = entrance
 	enemy.type_data = type
@@ -58,7 +58,7 @@ static func create_movement_system(routes: Dictionary, data: EnemyData, ticks_pe
 				enemy.prev_x = enemy.x
 				enemy.prev_y = enemy.y
 				enemy.distance += data.enemy_speed(slow_type, enemy.elite) / ticks_per_second
-				(routes[slow_type.movement] as Route).sample_into(enemy.distance, enemy)
+				(routes[slow_type.route_kind] as Route).sample_into(enemy.distance, enemy)
 				continue
 			if enemy.step < 0.0:
 				enemy.step = data.enemy_speed(enemy.type_data, enemy.elite) / ticks_per_second

@@ -3,7 +3,9 @@ extends RefCounted
 ## Rota contínua que os inimigos percorrem, medida em casas (porte de `route.ts`).
 ##
 ## É uma linha poligonal pelos centros das casas: a rota terrestre passa por
-## todas as casas do caminho; a aérea é um trecho reto da entrada ao núcleo.
+## todas as casas do caminho; a aérea é um trecho reto da entrada ao núcleo. Quem usa qual é o
+## `EnemyType.route_kind` (`followsPath` em enemies.json): no jogo, até o voador segue o caminho, e a
+## aérea fica para os tipos com `followsPath: false` (o voador do Phaser, nos testes de paridade).
 ## A posição de um inimigo é só a distância percorrida desde o início.
 ## Tudo em float64 (PackedFloat64Array), nunca Vector2.
 

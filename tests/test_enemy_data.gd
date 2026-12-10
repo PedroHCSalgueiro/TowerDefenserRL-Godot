@@ -21,10 +21,26 @@ func test_enemies_json_tem_os_4_tipos_do_prototipo_e_os_dois_chefoes() -> void:
 	var data := EnemyData.game_data()
 	assert_eq(data.types.keys(), ["common", "fast", "armored", "flying", "boss", "bossFinal"])
 	assert_eq(data.get_type("flying").movement, "air")
+	assert_true(data.get_type("flying").follows_path, "o voador segue o caminho (decisão de 29/11/2026)")
+	assert_eq(data.get_type("flying").route_kind, "ground")
 	assert_eq(data.get_type("armored").armor, 50.0)
 	assert_eq(data.armor_scale, 100.0)
 	assert_true(data.get_type("boss").boss)
 	assert_false(data.get_type("common").boss)
+
+
+func test_follows_path_e_opcional_e_decide_a_rota() -> void:
+	var common: Dictionary = _raw()["types"]["common"].duplicate()
+	common.erase("followsPath")
+	var type: EnemyData.EnemyType = EnemyData.load_data(_with_type(common)).get_type("x")
+	assert_true(type.follows_path, "sem a chave, segue o caminho")
+	assert_eq(type.route_kind, "ground")
+	var straight: Dictionary = _raw()["types"]["flying"].duplicate()
+	straight["followsPath"] = false
+	type = EnemyData.load_data(_with_type(straight)).get_type("x")
+	assert_false(type.follows_path)
+	assert_eq(type.route_kind, "air", "reto da entrada ao núcleo")
+	assert_eq(type.movement, "air", "continua voador")
 
 
 func test_blindado_leva_cerca_de_33_por_cento_menos_dano() -> void:
@@ -62,7 +78,7 @@ func _with_type(type: Variant) -> Dictionary:
 
 func test_rejeita_dados_invalidos() -> void:
 	var common: Dictionary = _raw()["types"]["common"]
-	for patch: Dictionary in [{"speed": 0}, {"armor": -1}, {"movement": "swim"}, {"boss": "sim"}]:
+	for patch: Dictionary in [{"speed": 0}, {"armor": -1}, {"movement": "swim"}, {"boss": "sim"}, {"followsPath": "sim"}]:
 		var bad := common.duplicate()
 		bad.merge(patch, true)
 		assert_null(EnemyData.load_data(_with_type(bad)), str(patch))

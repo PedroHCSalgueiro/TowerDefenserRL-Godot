@@ -2,8 +2,9 @@ class_name EnemyData
 extends RefCounted
 ## Tipos de inimigo, lidos de `data/enemies.json` (porte de `enemyData.ts`).
 ##
-## `speed` é em casas por segundo. Inimigos `ground` seguem o caminho; `air`
-## vão em linha reta da entrada até o núcleo.
+## `speed` é em casas por segundo. `movement` diz se o inimigo anda (`ground`) ou voa (`air`): é o que
+## decide quem pode atingi-lo. O trajeto vem de `followsPath` (padrão verdadeiro): segue o caminho, como
+## os de chão, ou vai em linha reta da entrada até o núcleo (`false`, o voador do Phaser).
 ##
 ## `elite` vale para qualquer tipo marcado como elite numa onda: o inimigo
 ## mantém o tipo (armadura, movimento), com a vida multiplicada, a velocidade
@@ -18,6 +19,10 @@ class EnemyType:
 	var gold: float
 	## "ground" ou "air".
 	var movement: String
+	## Segue o caminho (verdadeiro) ou vai reto da entrada ao núcleo.
+	var follows_path: bool = true
+	## Rota que ele percorre: "ground" (o caminho) ou "air" (o trecho reto); ver `Route.key_for`.
+	var route_kind: String = "ground"
 	## Chefão: imune à execução do Carrasco (que lhe dá um golpe crítico).
 	var boss: bool = false
 
@@ -101,6 +106,10 @@ static func _parse_type(id: String, raw: Variant) -> EnemyType:
 	if typeof(boss) != TYPE_BOOL:
 		push_error('Inimigo inválido: "%s" tem "boss" que não é verdadeiro ou falso' % id)
 		return null
+	var follows_path: Variant = raw.get("followsPath", true)
+	if typeof(follows_path) != TYPE_BOOL:
+		push_error('Inimigo inválido: "%s" tem "followsPath" que não é verdadeiro ou falso' % id)
+		return null
 	var type := EnemyType.new()
 	type.hp = float(raw["hp"])
 	type.speed = float(raw["speed"])
@@ -109,6 +118,8 @@ static func _parse_type(id: String, raw: Variant) -> EnemyType:
 	type.gold = float(raw["gold"])
 	type.movement = raw["movement"]
 	type.boss = boss
+	type.follows_path = follows_path
+	type.route_kind = "ground" if follows_path else "air"
 	return type
 
 

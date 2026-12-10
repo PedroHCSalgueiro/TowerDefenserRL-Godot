@@ -20,7 +20,7 @@ static func create_nexus_contact_system(routes: Dictionary, data: EnemyData, cla
 			if enemy.route != null:
 				if enemy.distance < enemy.route_length:
 					continue
-			elif enemy.distance < (routes[data.get_type(enemy.type).movement] as Route).length:
+			elif enemy.distance < (routes[data.get_type(enemy.type).route_kind] as Route).length:
 				continue
 			var type := data.get_type(enemy.type)
 			var invulnerable: bool = state.debug.nexus_invulnerable

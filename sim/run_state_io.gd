@@ -247,7 +247,7 @@ static func from_dict(d: Variant, map: SimMap) -> RunState:
 			var type := enemy_data.get_type(enemy.type)
 			if type == null:
 				return _fail("inimigo de tipo desconhecido: %s" % enemy.type)
-			var route_key := Route.key_for(type.movement, enemy.entrance)
+			var route_key := Route.key_for(type.route_kind, enemy.entrance)
 			if not routes.has(route_key):
 				return _fail("inimigo numa entrada que o mapa não tem: %d" % enemy.entrance)
 			enemy.type_data = type

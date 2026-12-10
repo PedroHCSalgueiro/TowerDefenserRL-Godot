@@ -27,7 +27,7 @@ static func random_types(data: EnemyData) -> Array:
 static func spawn_debug_enemy(ctx: TickContext, routes: Dictionary, data: EnemyData,
 		enemy_type: Variant, layout: String, elite: bool = false) -> void:
 	var type_id: String = enemy_type if enemy_type != null else ctx.rng.pick(random_types(data))
-	var route: Route = routes[data.get_type(type_id).movement]
+	var route: Route = routes[data.get_type(type_id).route_kind]
 	var distance := ctx.rng.next_float() * route.length if layout == "spread" else 0.0
 	EnemySystems.spawn_enemy(ctx, routes, data, type_id, distance, 1.0, 0, elite)
 

@@ -22,7 +22,7 @@ static func is_target_mode(value: Variant) -> bool:
 static func create_target_scores(routes: Dictionary, enemies: EnemyData) -> Dictionary:
 	var route_length := {}
 	for id: String in enemies.types:
-		route_length[id] = (routes[enemies.types[id].movement] as Route).length
+		route_length[id] = (routes[enemies.types[id].route_kind] as Route).length
 	var remaining := func(enemy: Enemy, _from_x: float, _from_y: float) -> float:
 		# Cada inimigo na rota da sua entrada (mapa que cresce); o comprimento vem do cache do spawn.
 		if enemy.route != null:
