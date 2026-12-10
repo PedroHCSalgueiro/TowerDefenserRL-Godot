@@ -4,6 +4,8 @@ extends SceneTree
 
 var _saida := ""
 var _quadros := 0
+var _espera := 20
+var _serie := 0
 
 
 func _initialize() -> void:
@@ -18,12 +20,21 @@ func _initialize() -> void:
 			var t := a.trim_prefix("--tamanho=").split("x")
 			root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 			root.size = Vector2i(int(t[0]), int(t[1]))
+		elif a.begins_with("--espera="):
+			# quadros até o print (padrão 20)
+			_espera = int(a.trim_prefix("--espera="))
+		elif a.begins_with("--serie="):
+			# salva mais N prints, um a cada 2 quadros: <saida>_1.png, <saida>_2.png...
+			_serie = int(a.trim_prefix("--serie="))
 	root.add_child((load(cena) as PackedScene).instantiate())
 
 
 func _process(_delta: float) -> bool:
 	_quadros += 1
-	if _quadros < 20:
+	if _quadros < _espera:
 		return false
-	root.get_texture().get_image().save_png(_saida)
-	return true
+	var n := (_quadros - _espera) / 2
+	if (_quadros - _espera) % 2 == 0:
+		var nome := _saida if n == 0 else _saida.get_basename() + "_%d.png" % n
+		root.get_texture().get_image().save_png(nome)
+	return n >= _serie
