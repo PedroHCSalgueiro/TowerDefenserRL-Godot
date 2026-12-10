@@ -52,7 +52,7 @@ Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando
 
 - `sim/`: lógica pura em GDScript (`RefCounted`), sem `Node` ou cenas.
 - `render/`: nós 3D que leem estado e eventos da simulação; não implementam regras do jogo. É o render atual de `scenes/game.tscn` e vai sendo substituído pelo 2D.
-- `render2d/`: o mundo em 2D (hoje só a ilha do Valcoroa: `ilha_layout.gd`, `ilha_view.gd`); mesmas regras de `render/`. Números de apresentação em `data/render.json` e `data/cenario2d/`.
+- `render2d/`: o mundo em 2D (a ilha do Valcoroa em `ilha_layout.gd`/`ilha_view.gd`; inimigos com efeitos em `inimigos_view.gd`; heróis parados em `torres_view.gd`); mesmas regras de `render/`. Números de apresentação em `data/render.json` (`inimigos2d`) e `data/cenario2d/`. Vitrine com as ondas de verdade: `scenes/valcoroa_onda.tscn` (ainda sem loja nem interface).
 - `ui/`: nós `Control` e `Theme` central. Mantenha lógica de tela em models puros quando isso seguir o padrão existente; nós apresentam e encaminham interação.
 - `data/`: números e configurações do jogo em JSON, seguindo a estrutura do Phaser. `data/sets/sets.json` define camadas (`layers`) mescladas em ordem sobre `data/`: `heroes` (regras comuns dos heróis, 8 classes, economia e ondas), pastas regionais (`valcoroa`, `costarubra`, `forjaferro`, `cripta`, `panteao`) e combinações (`valcoroa_costarubra`, `todas`, esta última para cenários de debug).
 - `tests/`: testes da simulação e casos de paridade.

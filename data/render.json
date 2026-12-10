@@ -80,6 +80,36 @@
     "color": "#ffd24a",
     "lineWidth": 3
   },
+  "inimigos2d": {
+    "tipos": {
+      "common": "res://assets/inimigos/chocalho/",
+      "fast": "res://assets/inimigos/lagartossa/",
+      "armored": "res://assets/inimigos/cascudo/",
+      "flying": "res://assets/inimigos/asa_rota/",
+      "boss": "res://assets/inimigos/ossario/",
+      "bossFinal": "res://assets/inimigos/mae_brasa/"
+    },
+    "fps": 10,
+    "vooPx": 10,
+    "piscarQuedaPorSegundo": 6.0,
+    "corDano": "#ffffff",
+    "contornoElite": "#c77dff",
+    "barra": {"largura": 18, "altura": 3, "folga": 3, "fundo": "#1a0d0d", "cor": "#d93636"},
+    "efeitos": "res://assets/efeitos/inimigos/",
+    "morteQuadrosBranco": 2,
+    "luz": {
+      "cor": "#d8f2ff",
+      "contorno": "#4aa8ff",
+      "pontos": ["#4aa8ff", "#bfe8ff", "#ffffff", "#2a7ae0"],
+      "sugaTempo": 1.0,
+      "sugaIntervalo": 0.02,
+      "sugaViagem": 0.3,
+      "nucleoAlturaPx": 50,
+      "feixeDistPx": 320,
+      "feixeTempo": 1.3,
+      "feixeSubidaPx": 70
+    }
+  },
   "enemies": {
     "radius": 7,
     "outlineColor": "#1d1f21",
