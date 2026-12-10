@@ -25,3 +25,6 @@ assets/personagens/sir-aldric/sir-aldric_*.png.import
 
 # Saídas de exportação
 build/
+
+# LiberaÃ§Ã£o de uma aÃ§Ã£o da trava (tools/hooks/trava.ps1)
+.claude/trava-liberada

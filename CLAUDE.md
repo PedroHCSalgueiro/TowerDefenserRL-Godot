@@ -1,8 +1,10 @@
 # Tower Defense Roguelite (Godot)
 
-Tower defense roguelite 2.5D para PC (Steam) e navegador, com mouse e teclado. O jogador compra torres numa loja com reroll, posiciona em grade e monta composições de classes cujos gatilhos disparam em cadeia contra hordas de centenas de inimigos.
+Tower defense roguelite 2D (isométrico, pixel art) para PC (Steam) e navegador, com mouse e teclado. O jogador compra torres numa loja com reroll, posiciona em grade e monta composições de classes cujos gatilhos disparam em cadeia contra hordas de centenas de inimigos.
 
-Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`PedroHCSalgueiro/TowerDefenserRL`). O Phaser é referência de comportamento e fonte dos testes de paridade. Clone local de consulta: `C:\Users\pedro\Documents\TowerDefenserRL-reference` (somente leitura; não copiar código para cá).
+Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`PedroHCSalgueiro/TowerDefenserRL`). O Phaser é referência de comportamento e fonte dos testes de paridade. Clone local de consulta: `C:\Users\pedro\Documents\TowerDefenserRL-reference` (somente leitura; não copiar código para cá). Em 28/11/2026 esse clone não existia no disco; re-clonar só com o aval do Pedro. Os golden files estão congelados de propósito (economia e ondas antigas do Phaser): não regenerar.
+
+**Decisão de 26/11/2026:** o mundo do jogo vai para **2D** (a cena atual em `render/` ainda é 3D e será trocada peça por peça por `render2d/`), e haverá **uma facção única de inimigos** para todas as regiões. Ainda não registrada no Notion; registrar só com o aval do Pedro.
 
 ## Contexto e fontes de verdade
 
@@ -49,13 +51,14 @@ Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando
 ## Arquitetura
 
 - `sim/`: lógica pura em GDScript (`RefCounted`), sem `Node` ou cenas.
-- `render/`: nós 3D que leem estado e eventos da simulação; não implementam regras do jogo.
+- `render/`: nós 3D que leem estado e eventos da simulação; não implementam regras do jogo. É o render atual de `scenes/game.tscn` e vai sendo substituído pelo 2D.
+- `render2d/`: o mundo em 2D (hoje só a ilha do Valcoroa: `ilha_layout.gd`, `ilha_view.gd`); mesmas regras de `render/`. Números de apresentação em `data/render.json` e `data/cenario2d/`.
 - `ui/`: nós `Control` e `Theme` central. Mantenha lógica de tela em models puros quando isso seguir o padrão existente; nós apresentam e encaminham interação.
 - `data/`: números e configurações do jogo em JSON, seguindo a estrutura do Phaser. `data/sets/sets.json` define camadas (`layers`) mescladas em ordem sobre `data/`: `heroes` (regras comuns dos heróis, 8 classes, economia e ondas), pastas regionais (`valcoroa`, `costarubra`, `forjaferro`, `cripta`, `panteao`) e combinações (`valcoroa_costarubra`, `todas`, esta última para cenários de debug).
 - `tests/`: testes da simulação e casos de paridade.
 - `assets/` e `scenes/`: arte final carregada pelo jogo; modelos de personagem em `assets/personagens/<nome>/`.
 - `dev/prototipos/`: experimentos visuais fora do export.
-- Arte de trabalho fica fora do repositório, em `E:\Programacao\Jogos\TD RogueLite\Arte` (consultar o `LEIA-ME.md` de lá quando necessário); apenas arquivos finais entram no projeto.
+- Arte de trabalho fica fora do repositório, em `E:\Programacao\Jogos\TD RogueLite\Arte` (consultar o `LEIA-ME.md` de lá quando necessário); apenas arquivos finais entram no projeto. A arte do PixelLab fica em `Arte\pixellab\<regiao>\` (personagens, efeitos, peças, prévias).
 
 ## Convenções e regras técnicas
 
@@ -81,11 +84,18 @@ Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando
 
 ## Leitura eficiente e escopo
 
-- Evite carregar arquivos grandes ou binários sem necessidade. Para imagens, prefira uma versão reduzida (cerca de 1000 px) quando suficiente. Leia apenas trechos relevantes de arquivos grandes, mas consulte o conteúdo necessário para tomar uma decisão segura.
+- Evite carregar arquivos grandes ou binários sem necessidade. Para imagens, prefira uma versão reduzida (cerca de 1000 px) quando suficiente. Em texto com mais de ~300 linhas (arquivo, log ou saída de comando), use Grep, `offset`/`limit` ou `| head`/`tail` em vez de ler tudo; leia mais só se o trecho não bastar para uma decisão segura.
 - Não leia `data/waves.json`, `tests/golden/`, `addons/gut/`, `.godot/`, `build/` ou arquivos de personagens em massa sem relação com a tarefa; esses caminhos podem conter arquivos extensos ou gerados. Leia-os quando forem essenciais ao pedido ou à investigação.
 - No Notion, leia só a subpágina do Mini-GDD do sistema que a tarefa cita; não leia o Mini-GDD inteiro, a "cópia até 13/10", o Conceito nem o Histórico de mudanças sem necessidade.
 - Trabalhe na raiz deste repositório; não faça buscas na pasta pai sem necessidade explícita.
-- Não abra subagentes, a menos que Pedro peça.
+- Não abra subagentes, a menos que Pedro peça. Quando pedir, use esforço `medium`; para leitura, busca ou resumo, use o modelo Sonnet. `high`/`xhigh` ou Opus só se o Pedro pedir.
+
+## Atalhos e planos ativos
+
+- `/retomar <assunto>`: começo de conversa; lê só o PLANO.md do assunto e o estado do git e do CI, e propõe uma tarefa.
+- `/fechar`: fim de sessão; testes, PLANO.md, rascunho do Diário, mensagem de commit e prompt de continuação.
+- Trava (`tools/hooks/trava.ps1`, ligada em `.claude/settings.json`): bloqueia ferramentas pagas ou de apagar do PixelLab, escrita no Notion e `git commit`/`git push`. Quando ela negar, pergunte ao Pedro; só com o sim dele crie `.claude/trava-liberada` (libera uma ação) e tente de novo.
+- Planos ativos: cenário 2D do Valcoroa em `E:\Programacao\Jogos\TD RogueLite\Arte\cenario\valcoroa\PLANO.md`; inimigos no PixelLab em `E:\Programacao\Jogos\TD RogueLite\Arte\pixellab\inimigos\PLANO.md`.
 
 ## Comandos locais
 
@@ -95,7 +105,7 @@ Os caminhos abaixo descrevem a máquina atual e podem não existir em outros amb
 - Importar assets: `$g --headless --path . --import`
 - Abrir editor: `$g --editor --path .`
 - Rodar jogo: `$g --path .`
-- Testes GUT 9.7.1: `$g --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
+- Testes GUT 9.7.1 (prefira o resumo): `powershell -NoProfile -File tools/test/gut.ps1` (suíte inteira, cerca de 3 min) ou `-Tests ilha,shop` (só `tests/test_*ilha*.gd` e `tests/test_*shop*.gd`) e `-Name <trecho>` (só os testes com esse nome). Mostra total, falhas e os scripts mais lentos; o log completo fica em `%TEMP%\gut-resumo`. Comando cru: `$g --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
 - Export: `$g --headless --export-release "Windows" build/windows/game.exe` ou preset `"Web"` (confirmar presets existentes).
 - Playtest: `powershell -NoProfile -File tools/playtest/agent.ps1 -Out <pasta>`; relatório em `<pasta>/relatorio.md`. Consulte `.claude/agents/testador.md` para opções e interpretação.
 
