@@ -1,7 +1,7 @@
 class_name ExpansionScreenUi
 extends Control
 ## Escolha da parede (mapa que cresce): uma coluna à esquerda com os pedaços oferecidos e a barra do tempo,
-## sem escurecer o mapa, para os pedaços acesos aparecerem (`GridView.show_candidates`). A câmera enquadra o
+## sem escurecer o mapa, para os pedaços acesos aparecerem (`GradeView.show_candidates`). A câmera enquadra o
 ## mapa ao lado dela (`choiceInsetsPx` em render.json). Clique ou teclas 1, 2 e 3 escolhem; passar o mouse
 ## numa opção destaca o pedaço dela no mapa. A simulação é quem congela o jogo enquanto a escolha está
 ## aberta; com a pausa do relógio (P), nada é aceito.

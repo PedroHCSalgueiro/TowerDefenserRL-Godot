@@ -21,6 +21,7 @@ var so_camadas: PackedStringArray = []
 var mundo: Node2D
 
 var _pasta := ""
+var _regras: Dictionary
 var _meta: Dictionary
 var _tiles: Dictionary
 var _texturas := {}
@@ -59,6 +60,7 @@ func _no(n: Node2D, nome: String, z: int) -> Node2D:
 
 ## Monta (ou remonta) a ilha do mapa `map` com as regras da região (`data/cenario2d/<região>.json`).
 func montar(map: SimMap, dados: ExpansionData, regras: Dictionary) -> void:
+	_regras = regras
 	_pasta = regras["pecas"]
 	_meta = JSON.parse_string(FileAccess.get_file_as_string(_pasta + "ilha.json"))
 	layout = IlhaLayout.montar(map, dados, regras)
@@ -69,6 +71,26 @@ func montar(map: SimMap, dados: ExpansionData, regras: Dictionary) -> void:
 	_por_pecas()
 	_detalhes.visible = _mostra("detalhes")
 	_detalhes.queue_redraw()
+
+
+## Altura (pixels da arte) do desenho do núcleo acima do pé dele.
+func altura_nucleo() -> float:
+	return float(_meta["pecas"][_regras["nucleo"]]["pe"][1])
+
+
+## Retângulo (pixels da arte) que cobre tudo o que foi desenhado: o chão, a saia e as peças de pé.
+func limites() -> Rect2:
+	var r := Rect2()
+	var primeiro := true
+	for c: Vector2i in layout.ilha.keys() + layout.moldura.keys():
+		var p := IlhaLayout.para_tela(Vector2(c))
+		var casa := Rect2(p - Vector2(24, 12), Vector2(48, 24))
+		r = casa if primeiro else r.merge(casa)
+		primeiro = false
+	for grupo: Node2D in [_saia, _pecas]:
+		for s: Sprite2D in grupo.get_children():
+			r = r.merge(Rect2(s.position + s.offset, s.texture.get_size()))
+	return r
 
 
 func _mostra(camada: String) -> bool:

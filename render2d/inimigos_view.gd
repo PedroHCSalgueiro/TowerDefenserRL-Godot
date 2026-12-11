@@ -13,6 +13,9 @@ extends Node2D
 const SHADER := preload("res://render2d/inimigo.gdshader")
 ## Direções na ordem do ângulo na tela (0° = leste; o y da tela desce, então é sentido horário).
 const DIRECOES := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
+## Atlas dos quadros: largura (cabe no limite de textura de qualquer placa e do navegador) e pixels vazios entre quadros.
+const LARGURA_ATLAS := 2048
+const FOLGA_ATLAS := 2
 
 var _cfg: Dictionary
 var _luz: Dictionary
@@ -96,7 +99,7 @@ func draw(state: Object, alpha: float, delta: float) -> void:
 		v.no.position = pos.round()
 		if agora.distance_squared_to(antes) > 0.0001:
 			v.passo = agora - antes
-			_virar(v, _direcao(v.passo))
+			_virar(v, InimigosView.direcao(v.passo))
 		# atordoado não anda: a animação para junto
 		v.no.speed_scale = 0.0 if enemy.stun_ticks > 0 else 1.0
 		if enemy.hp < v.hp:
@@ -152,34 +155,81 @@ func _novo(enemy: Enemy) -> Vivo:
 
 
 func _tipo(tipo: String) -> Dictionary:
+	if _tipos.is_empty():
+		_montar_atlas()
 	if _tipos.has(tipo):
 		return _tipos[tipo]
-	var pasta: String = _cfg["tipos"].get(tipo, "")
-	if pasta == "":
-		push_error("InimigosView: tipo sem arte em inimigos2d.tipos: %s" % tipo)
-		_tipos[tipo] = {}
-		return {}
-	var f := SpriteFrames.new()
-	f.remove_animation("default")
-	var pes := {}
-	var altura := 0.0
-	for d: String in DIRECOES:
-		f.add_animation(d)
-		f.set_animation_loop(d, true)
-		f.set_animation_speed(d, float(_cfg["fps"]))
-		var i := 0
-		while ResourceLoader.exists(pasta + d + "/frame_%03d.png" % i):
-			f.add_frame(d, load(pasta + d + "/frame_%03d.png" % i))
-			i += 1
-		if i == 0:
-			push_error("InimigosView: %s sem quadros em %s" % [tipo, pasta + d])
-			continue
-		# pés: base do desenho do quadro 0, no meio
-		var r := f.get_frame_texture(d, 0).get_image().get_used_rect()
-		pes[d] = -Vector2(r.position.x + r.size.x / 2, r.end.y)
-		altura = maxf(altura, float(r.size.y))
-	_tipos[tipo] = {"quadros": f, "pes": pes, "altura": altura}
-	return _tipos[tipo]
+	push_error("InimigosView: tipo sem arte em inimigos2d.tipos: %s" % tipo)
+	_tipos[tipo] = {}
+	return {}
+
+
+## Junta os quadros de todos os tipos numa textura só (atlas), cada um recortado na parte desenhada (com 1 pixel de
+## folga para o contorno): com uma textura e um material para todos, a placa de vídeo desenha a horda de uma vez em
+## vez de um boneco por chamada. A margem recortada fica na `AtlasTexture`, então o quadro tem o tamanho original.
+func _montar_atlas() -> void:
+	var quadros: Array = []  # [tipo, direção, Image, recorte (Rect2i)]
+	for tipo: String in _cfg["tipos"]:
+		var pasta: String = _cfg["tipos"][tipo]
+		for d: String in DIRECOES:
+			var i := 0
+			while ResourceLoader.exists(pasta + d + "/frame_%03d.png" % i):
+				var img := (load(pasta + d + "/frame_%03d.png" % i) as Texture2D).get_image()
+				if img.is_compressed():
+					img.decompress()
+				img.convert(Image.FORMAT_RGBA8)
+				var usado := img.get_used_rect()
+				if usado.size == Vector2i.ZERO:
+					usado = Rect2i(0, 0, 1, 1)
+				quadros.append([tipo, d, img, usado.grow(1).intersection(Rect2i(Vector2i.ZERO, img.get_size()))])
+				i += 1
+			if i == 0:
+				push_error("InimigosView: %s sem quadros em %s" % [tipo, pasta + d])
+	# prateleiras: da maior altura para a menor, da esquerda para a direita
+	var ordem := range(quadros.size())
+	ordem.sort_custom(func(a: int, b: int) -> bool: return quadros[a][3].size.y > quadros[b][3].size.y)
+	var pos := {}
+	var x := FOLGA_ATLAS
+	var y := FOLGA_ATLAS
+	var linha := 0
+	for k: int in ordem:
+		var tam: Vector2i = quadros[k][3].size
+		if x + tam.x + FOLGA_ATLAS > LARGURA_ATLAS:
+			x = FOLGA_ATLAS
+			y += linha + FOLGA_ATLAS
+			linha = 0
+		pos[k] = Vector2i(x, y)
+		x += tam.x + FOLGA_ATLAS
+		linha = maxi(linha, tam.y)
+	var atlas := Image.create_empty(LARGURA_ATLAS, y + linha + FOLGA_ATLAS, false, Image.FORMAT_RGBA8)
+	for k in quadros.size():
+		atlas.blit_rect(quadros[k][2], quadros[k][3], pos[k])
+	var tex := ImageTexture.create_from_image(atlas)
+	# monta os SpriteFrames na ordem dos arquivos
+	for k in quadros.size():
+		var tipo: String = quadros[k][0]
+		var d: String = quadros[k][1]
+		var img: Image = quadros[k][2]
+		var corte: Rect2i = quadros[k][3]
+		if not _tipos.has(tipo):
+			var novo := SpriteFrames.new()
+			novo.remove_animation("default")
+			_tipos[tipo] = {"quadros": novo, "pes": {}, "altura": 0.0}
+		var t: Dictionary = _tipos[tipo]
+		var f: SpriteFrames = t["quadros"]
+		if not f.has_animation(d):
+			f.add_animation(d)
+			f.set_animation_loop(d, true)
+			f.set_animation_speed(d, float(_cfg["fps"]))
+			# pés: base do desenho do quadro 0, no meio
+			var r := img.get_used_rect()
+			t["pes"][d] = -Vector2(r.position.x + r.size.x / 2, r.end.y)
+			t["altura"] = maxf(t["altura"], float(r.size.y))
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = Rect2(pos[k], corte.size)
+		a.margin = Rect2(corte.position, img.get_size() - corte.size)
+		f.add_frame(d, a)
 
 
 func _virar(v: Vivo, d: String) -> void:
@@ -196,7 +246,8 @@ func _virar(v: Vivo, d: String) -> void:
 	v.no.set_frame_and_progress(quadro, progresso)
 
 
-func _direcao(tela: Vector2) -> String:
+## Direção da arte (uma de `DIRECOES`) mais perto do vetor `tela` (pixels da tela).
+static func direcao(tela: Vector2) -> String:
 	return DIRECOES[posmod(int(roundf(tela.angle() / (PI / 4.0))), 8)]
 
 

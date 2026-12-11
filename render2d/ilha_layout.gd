@@ -55,6 +55,28 @@ static func para_tela(pos: Vector2) -> Vector2:
 	return Vector2((pos.x - pos.y) * 24.0 + 24.0, (pos.x + pos.y) * 12.0 + 12.0)
 
 
+## Inverso de `para_tela`: pixel da arte -> posição em casas (com fração).
+static func da_tela(px: Vector2) -> Vector2:
+	var u := (px.x - 24.0) / 24.0
+	var v := (px.y - 12.0) / 12.0
+	return Vector2((u + v) * 0.5, (v - u) * 0.5)
+
+
+## Casa sob o pixel da arte (a casa vai de -0,5 a +0,5 em volta do centro).
+static func casa_da_tela(px: Vector2) -> Vector2i:
+	var g := da_tela(px)
+	return Vector2i(floori(g.x + 0.5), floori(g.y + 0.5))
+
+
+## Pixels da vista da câmera (`GroundProjection.view_px`, a casa de 96x48 no zoom 1) por pixel da arte (casa de 48x24).
+const VISTA_POR_ARTE := 2.0
+
+
+## Ponto da vista da câmera (`CameraModel`) -> pixel da arte.
+static func da_vista(view_px: Vector2) -> Vector2:
+	return para_tela(GroundProjection.ground_from_view(view_px))
+
+
 static func montar(map: SimMap, dados: ExpansionData, regras: Dictionary) -> IlhaLayout:
 	var l := IlhaLayout.new()
 	l._regras = regras

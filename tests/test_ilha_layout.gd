@@ -120,3 +120,22 @@ func test_o_que_nao_mudou_continua_igual_quando_o_mapa_cresce() -> void:
 			return p["grupo"] == "atras" and (p["pos"] as Vector2).x < 21.0 and (p["pos"] as Vector2).y < float(l.origem.y)))
 	assert_eq(trecho.call(depois), trecho.call(antes))
 	assert_ne(str(depois.pecas), str(antes.pecas), "a parte nova foi vestida")
+
+
+func test_da_tela_e_o_inverso_de_para_tela() -> void:
+	for pos: Vector2 in [Vector2(0, 0), Vector2(3, 7), Vector2(-2.5, 4.25), Vector2(10, -1)]:
+		assert_almost_eq(IlhaLayout.da_tela(IlhaLayout.para_tela(pos)), pos, Vector2(0.001, 0.001))
+	# o centro e as pontas do losango (um pouco para dentro) ficam na casa
+	var c := Vector2i(4, 6)
+	var meio := IlhaLayout.para_tela(Vector2(c))
+	for d: Vector2 in [Vector2.ZERO, Vector2(23, 0), Vector2(-23, 0), Vector2(0, 11), Vector2(0, -11)]:
+		assert_eq(IlhaLayout.casa_da_tela(meio + d), c)
+	assert_eq(IlhaLayout.casa_da_tela(meio + Vector2(25, 0)), c + Vector2i(1, -1), "passou da ponta direita")
+
+
+func test_da_vista_bate_com_a_camera_3d() -> void:
+	# a vista da câmera (casa de 96x48) é o dobro do pixel da arte, com a casa (0, 0) em (24, 12)
+	assert_almost_eq(IlhaLayout.da_vista(Vector2.ZERO), Vector2(24, 12), Vector2(0.01, 0.01))
+	var v := GroundProjection.view_px(3.0, 5.0)
+	assert_almost_eq(IlhaLayout.da_vista(v), IlhaLayout.para_tela(Vector2(3, 5)), Vector2(0.01, 0.01))
+	assert_almost_eq(IlhaLayout.da_vista(v) - IlhaLayout.da_vista(Vector2.ZERO), v / IlhaLayout.VISTA_POR_ARTE, Vector2(0.01, 0.01))

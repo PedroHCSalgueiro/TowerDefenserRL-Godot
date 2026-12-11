@@ -4,7 +4,7 @@ Tower defense roguelite 2D (isométrico, pixel art) para PC (Steam) e navegador,
 
 Este repositório é o **porte para Godot** do jogo em Phaser 4 + TypeScript (`PedroHCSalgueiro/TowerDefenserRL`). O Phaser é referência de comportamento e fonte dos testes de paridade. Clone local de consulta: `C:\Users\pedro\Documents\TowerDefenserRL-reference` (somente leitura; não copiar código para cá). Em 28/11/2026 esse clone não existia no disco; re-clonar só com o aval do Pedro. Os golden files estão congelados de propósito (economia e ondas antigas do Phaser): não regenerar.
 
-**Decisão de 26/11/2026:** o mundo do jogo vai para **2D** (a cena atual em `render/` ainda é 3D e será trocada peça por peça por `render2d/`), e haverá **uma facção única de inimigos** para todas as regiões. Ainda não registrada no Notion; registrar só com o aval do Pedro.
+**Decisão de 26/11/2026:** o mundo do jogo vai para **2D** (desde 10/12/2026 o `game.tscn` usa só o mundo 2D de `render2d/`; o render 3D saiu), e haverá **uma facção única de inimigos** para todas as regiões. Ainda não registrada no Notion; registrar só com o aval do Pedro.
 
 ## Contexto e fontes de verdade
 
@@ -51,12 +51,12 @@ Para trabalho que atravessa conversas, use `PLANO.md` na pasta do assunto quando
 ## Arquitetura
 
 - `sim/`: lógica pura em GDScript (`RefCounted`), sem `Node` ou cenas.
-- `render/`: nós 3D que leem estado e eventos da simulação; não implementam regras do jogo. É o render atual de `scenes/game.tscn` e vai sendo substituído pelo 2D.
-- `render2d/`: o mundo em 2D (a ilha do Valcoroa em `ilha_layout.gd`/`ilha_view.gd`; inimigos com efeitos em `inimigos_view.gd`; heróis parados em `torres_view.gd`); mesmas regras de `render/`. Números de apresentação em `data/render.json` (`inimigos2d`) e `data/cenario2d/`. Vitrine com as ondas de verdade: `scenes/valcoroa_onda.tscn` (ainda sem loja nem interface).
+- `render/`: peças de apresentação sem nó de mundo: câmera (`CameraModel`, `CameraController`), projeção da vista (`GroundProjection`), `RenderConfig` e os modelos dos efeitos dos gatilhos (`TriggerFx`).
+- `render2d/`: o mundo do jogo, em 2D; lê estado e eventos da simulação e não implementa regras. `mundo2d.gd` liga a ilha (`ilha_layout.gd`/`ilha_view.gd`), a grade (`grade_view.gd`: casa sob o mouse, seleção, pedaços oferecidos), os heróis (`torres_view.gd`), os inimigos (`inimigos_view.gd`), as ajudas de posicionamento (`ajudas_view.gd`), o combate (`combate_view.gd`: núcleo, projéteis, invocações), os gatilhos (`gatilhos_view.gd`) e a `Camera2D`. Números de apresentação em `data/render.json` e `data/cenario2d/` (conjunto sem arquivo próprio usa o Valcoroa). Vitrine sem interface: `scenes/valcoroa_onda.tscn`.
 - `ui/`: nós `Control` e `Theme` central. Mantenha lógica de tela em models puros quando isso seguir o padrão existente; nós apresentam e encaminham interação.
 - `data/`: números e configurações do jogo em JSON, seguindo a estrutura do Phaser. `data/sets/sets.json` define camadas (`layers`) mescladas em ordem sobre `data/`: `heroes` (regras comuns dos heróis, 8 classes, economia e ondas), pastas regionais (`valcoroa`, `costarubra`, `forjaferro`, `cripta`, `panteao`) e combinações (`valcoroa_costarubra`, `todas`, esta última para cenários de debug).
 - `tests/`: testes da simulação e casos de paridade.
-- `assets/` e `scenes/`: arte final carregada pelo jogo; modelos de personagem em `assets/personagens/<nome>/`.
+- `assets/` e `scenes/`: arte final carregada pelo jogo. Heróis do PixelLab em `assets/herois/<id>/` (copiados por `tools/arte/herois_pixellab.ps1`; vitrine: `dev/vitrine_herois.gd`); inimigos em `assets/inimigos/<nome>/`; `assets/personagens/<nome>/` guarda os modelos 3D antigos.
 - `dev/prototipos/`: experimentos visuais fora do export.
 - Arte de trabalho fica fora do repositório, em `E:\Programacao\Jogos\TD RogueLite\Arte` (consultar o `LEIA-ME.md` de lá quando necessário); apenas arquivos finais entram no projeto. A arte do PixelLab fica em `Arte\pixellab\<regiao>\` (personagens, efeitos, peças, prévias).
 

@@ -1,7 +1,7 @@
 class_name RenderConfig
 extends RefCounted
 ## Números e cores da renderização (data/render.json), com os tamanhos convertidos de "pixels do
-## Phaser" para unidades do mundo 3D (uma casa = 1 unidade). Os tamanhos em px valem na tela, no zoom 1: com a
+## Phaser" para unidades da grade (uma casa = 1 unidade). Os tamanhos em px valem na tela, no zoom 1: com a
 ## casa de 96 px de largura, 1 px ≈ 1/48 de casa (era 1/32 com a casa de 64; heróis, inimigos e barras ficaram do
 ## mesmo tamanho na tela e só a casa cresceu).
 

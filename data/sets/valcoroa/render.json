@@ -5,37 +5,7 @@
     },
     "models": {
       "aldric": {
-        "sprites": "res://assets/personagens/sir-aldric/pixel/",
-        "restYawDegrees": 45,
         "beamColor": "#ffe066"
-      },
-      "lyra": {
-        "sprites": "res://assets/personagens/lyra/pixel/",
-        "restYawDegrees": 45
-      },
-      "tomas": {
-        "sprites": "res://assets/personagens/tomas/pixel/",
-        "restYawDegrees": 45
-      },
-      "brom": {
-        "sprites": "res://assets/personagens/brom/pixel/",
-        "restYawDegrees": 45
-      },
-      "selene": {
-        "sprites": "res://assets/personagens/selene/pixel/",
-        "restYawDegrees": 45
-      },
-      "wulf": {
-        "sprites": "res://assets/personagens/wulf/pixel/",
-        "restYawDegrees": 45
-      },
-      "mabel": {
-        "sprites": "res://assets/personagens/mabel/pixel/",
-        "restYawDegrees": 45
-      },
-      "isolde": {
-        "sprites": "res://assets/personagens/isolde/pixel/",
-        "restYawDegrees": 45
       }
     }
   },

@@ -1,6 +1,6 @@
 extends GutTest
 ## Pixel 2x: câmera 2:1 (a casa vira o losango de 96x48 no zoom 1), zoom em passos inteiros, vista acertada na grade
-## de pixels da arte e o chão em pixel do bioma.
+## de pixels da arte.
 
 const VIEWPORT := Vector2(1280, 720)
 const BOUNDS := Rect2(-200, 0, 400, 200)
@@ -74,24 +74,3 @@ func test_a_vista_cai_na_grade_de_pixels_da_arte() -> void:
 		assert_almost_eq(fposmod(screen.x, 2.0), 0.0, 0.0001, "x de %s" % art)
 		assert_almost_eq(fposmod(screen.y, 2.0), 0.0, 0.0001, "y de %s" % art)
 	assert_true(snapped.center.distance_to(view.center) <= 2.0, "acertar a vista anda menos de um pixel da arte")
-
-
-func test_o_chao_marca_as_casas_abertas() -> void:
-	var map := SimMap.load_map(DataLoader.load_json("map.json"))
-	var ground := GroundTiles.create(RenderConfig.data()["grid"])
-	assert_not_null(ground, "as imagens do chão estão no jogo")
-	ground.update(map, {})
-	var image: Image = ground._cells_image
-	for cell: Vector2i in [map.nexus, Vector2i(0, 0)]:
-		var index := roundi(image.get_pixel(cell.x, cell.y).r * 255.0)
-		assert_eq(index > 0, map.is_open(cell), "casa %s" % cell)
-
-
-func test_a_imagem_da_casa_e_fixa_pela_posicao() -> void:
-	var list: Array[int] = [0, 1, 2, 3, 4]
-	var seen := {}
-	for y in 12:
-		for x in 12:
-			assert_eq(GroundTiles._pick(list, x, y), GroundTiles._pick(list, x, y))
-			seen[GroundTiles._pick(list, x, y)] = true
-	assert_eq(seen.size(), list.size(), "todas as imagens aparecem num mapa de 12x12")

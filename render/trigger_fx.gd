@@ -1,7 +1,7 @@
 class_name TriggerFx
 extends RefCounted
 ## Modelos do feedback visual dos gatilhos (T16), sem nós, para testar direto (porte de
-## `fx/triggerFx.ts`). Tudo em coordenadas da grade; a view converte para o mundo 3D.
+## `fx/triggerFx.ts`). Tudo em coordenadas da grade; a view (`GatilhosView`) converte para a tela.
 ##
 ## - **Pulsos:** uma linha da torre que disparou o gatilho até o destino (vizinha ativada, ponto da
 ##   explosão, alvos do raio, linha perfurante, vizinha copiada). No máximo `maxActive` ao mesmo

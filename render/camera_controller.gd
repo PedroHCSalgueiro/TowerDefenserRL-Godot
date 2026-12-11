@@ -2,8 +2,8 @@ class_name CameraController
 extends Node
 ## Controles da câmera (T25): rodinha (zoom suave no ponto do mouse), botão direito arrastado (move a
 ## tela), setas, borda da tela com uma torre na mão e botão do meio (volta ao padrão). A matemática
-## fica em `CameraModel`; aqui entram os eventos do Godot e a `Camera3D` (porte de
-## `CameraController.ts`).
+## fica em `CameraModel`; aqui entram os eventos do Godot, e a vista vai para quem desenha o mundo (a função
+## `apply`, que no mundo 2D move a `Camera2D`) (porte de `CameraController.ts`).
 ##
 ## A câmera é estado da renderização: não entra no save e não muda a simulação. Ela funciona com o
 ## jogo pausado (P), mas não com a ajuda, as cartas de recompensa ou a tela de fim (elas cobrem o
@@ -15,8 +15,10 @@ extends Node
 
 signal right_clicked
 
+## Zoom máximo: 10 pixels da tela por pixel da arte.
+const MAX_PIXEL_SCALE := 10
+
 var model: CameraModel
-var _camera: Camera3D
 var _gesture := CameraModel.PanGesture.new()
 var _edge := CameraModel.EdgePan.new()
 var _config: Dictionary
@@ -26,20 +28,16 @@ var _blocked: Callable
 var _holding_tower: Callable
 ## Botão direito com o esquerdo apertado: cancela o arrasto de torre (mover ou da loja).
 var _cancel_drag: Callable
+## Recebe a `CameraModel.View` (já acertada no pixel da arte) quando ela muda.
+var _apply: Callable
 var _applied_view: CameraModel.View = null
 ## Pixel exato (`camera.pixelArt`): pixels da vista por pixel da arte no zoom 1 (2 = pixel 2x em 1280x720);
-## 0 = desligado. O 3D é desenhado com um pixel por pixel da arte e ampliado sem filtro; a interface, por
-## cima, continua na resolução da tela.
+## 0 = desligado (zoom livre).
 var _art_px := 0.0
-## Pixels da tela física por pixel da arte no zoom atual.
-var _pixel_scale := 0
-
-## O `scaling_3d_scale` do Godot não desce de 0,1: o zoom máximo para em 10 pixels da tela por pixel da arte.
-const MAX_PIXEL_SCALE := 10
 
 
-func setup(camera: Camera3D, map: SimMap, blocked: Callable, holding_tower: Callable, cancel_drag: Callable) -> void:
-	_camera = camera
+func setup(map: SimMap, blocked: Callable, holding_tower: Callable, cancel_drag: Callable, apply: Callable) -> void:
+	_apply = apply
 	_config = RenderConfig.data()["camera"]
 	_blocked = blocked
 	_holding_tower = holding_tower
@@ -48,12 +46,9 @@ func setup(camera: Camera3D, map: SimMap, blocked: Callable, holding_tower: Call
 	model = CameraModel.new(_config, viewport, GroundProjection.map_view_bounds(map.width, map.height))
 	_art_px = float(_config.get("pixelArt", {}).get("viewPxPerArtPx", 0.0))
 	if _art_px > 0.0:
-		# sem suavizar a borda das malhas: no pixel 2x a borda é a escada de pixels
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
 		_update_zoom_step()
 	get_viewport().size_changed.connect(_on_resize)
-	_apply()
+	_apply_view()
 
 
 ## Pixels da tela física por pixel lógico: o jogo é desenhado em 1280x720 e esticado para a janela. Sem janela de
@@ -75,8 +70,13 @@ func _update_zoom_step() -> void:
 ## padrão com animação (a câmera se afasta para a sala nova caber). `choosing`: a escolha da parede está
 ## aberta, e o enquadramento desconta também a coluna dela e a do lado direito.
 func set_map_cells(cells: Rect2i, choosing: bool = false) -> void:
+	set_view_bounds(GroundProjection.cells_view_bounds(cells), choosing)
+
+
+## Como `set_map_cells`, com o retângulo já na vista (pixels): o mundo 2D enquadra a ilha com as peças.
+func set_view_bounds(bounds: Rect2, choosing: bool = false) -> void:
 	model.set_insets(_config["choiceInsetsPx"] if choosing else _config["uiInsetsPx"])
-	model.set_bounds(GroundProjection.cells_view_bounds(cells))
+	model.set_bounds(bounds)
 	model.reset()
 
 
@@ -158,7 +158,7 @@ func _process(delta: float) -> void:
 					float(_config["keyPanSpeedPx"]), delta_ms)
 		model.move(edge_dir, float(_config["edgePan"]["speedPx"]), delta_ms)
 	model.update(delta_ms)
-	_apply()
+	_apply_view()
 
 
 ## Foco num campo de texto (painel de debug): as setas são do campo.
@@ -167,19 +167,12 @@ func _typing() -> bool:
 	return focus is LineEdit or focus is TextEdit or focus is SpinBox
 
 
-## Leva a vista para a Camera3D, se ela mudou.
-func _apply() -> void:
+## Leva a vista a quem desenha o mundo, se ela mudou; no pixel exato, o centro anda de pixel da arte em pixel da arte.
+func _apply_view() -> void:
 	var view := model.view()
 	if view == _applied_view:
 		return
 	_applied_view = view
-	var size := get_viewport().get_visible_rect().size
 	if _art_px > 0.0:
-		# a câmera anda de pixel da arte em pixel da arte, e o 3D sai com um pixel por pixel da arte
-		view = CameraModel.snap_center(view, size, _art_px)
-		var scale := maxi(1, roundi(view.zoom * _art_px * _screen_scale()))
-		if scale != _pixel_scale:
-			_pixel_scale = scale
-			# um pouco acima de 1/escala: o Godot arredonda o tamanho para baixo
-			get_viewport().scaling_3d_scale = 1.0 / scale + 0.0001
-	GroundProjection.apply_view(_camera, view, size.y)
+		view = CameraModel.snap_center(view, get_viewport().get_visible_rect().size, _art_px)
+	_apply.call(view)

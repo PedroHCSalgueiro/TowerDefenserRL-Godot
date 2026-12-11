@@ -1,8 +1,8 @@
 class_name Game
-extends Node3D
-## A cena do jogo (porte de `Game.ts`): liga a simulação (SimulationRunner), a renderização 3D
-## (grade, torres, inimigos, projéteis, efeitos), a câmera e a interface. A cada quadro: roda os
-## ticks devidos, repassa os eventos às views e atualiza os painéis.
+extends Node2D
+## A cena do jogo (porte de `Game.ts`): liga a simulação (SimulationRunner), o mundo 2D (`Mundo2D`: ilha,
+## heróis, inimigos, projéteis, efeitos), a câmera e a interface. A cada quadro: roda os ticks devidos,
+## repassa os eventos às views e atualiza os painéis.
 ##
 ## Linha de comando (depois de `--`): `--seed=abc` fixa a semente; `--demo` compra torres e chama
 ## ondas sozinho (para capturas de tela); `--shot=arquivo.png` salva uma captura depois de
@@ -13,21 +13,21 @@ extends Node3D
 static var forced_seed := ""
 ## Semente digitada na tela inicial: vale para a próxima run e é consumida (vazio = sorteia).
 static var pending_seed := ""
+## Camada da interface: acima dos textos dos gatilhos do mundo (`Mundo2D.TEXTO_LAYER`).
+const UI_LAYER := 2
 
 var runner: SimulationRunner
 var map: SimMap
 var seed_text := ""
 
-var camera: Camera3D
+var mundo: Mundo2D
 var camera_ctl: CameraController
-var grid: GridView
-var tower_view: TowerView
-var nexus_view: NexusView
-var enemy_view: EnemyView
-var projectile_view: ProjectileView
-var trap_view: TrapView
-var trigger_fx: TriggerFxView
-var overlay: OverlayView
+## Casa sob o mouse e selecionada (`mundo.grade`).
+var grid: GradeView
+## Efeitos dos gatilhos (`mundo.gatilhos`).
+var trigger_fx: GatilhosView
+## Fantasma, alcance e ligações (`mundo.ajudas`).
+var overlay: AjudasView
 
 var ui: CanvasLayer
 var shop_panel: ShopPanel
@@ -95,67 +95,23 @@ func _random_seed() -> String:
 # ---------------------------------------------------------------- construção
 
 func _build_world() -> void:
-	var env := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#1d1f21")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.65, 0.7)
-	environment.ambient_light_energy = 0.7
-	env.environment = environment
-	add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, 35, 0)
-	sun.light_energy = 0.9
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 40.0
-	add_child(sun)
-
-	camera = Camera3D.new()
-	camera.current = true
-	add_child(camera)
-
-	grid = GridView.new()
-	add_child(grid)
-	grid.setup(map)
-	var light := SceneLight.create(RenderConfig.data()["grid"])
-	if light != null:
-		add_child(light)
-		light.setup(camera, map, grid.walls)
-	tower_view = TowerView.new()
-	add_child(tower_view)
-	tower_view.setup(TowerData.game_data())
-	nexus_view = NexusView.new()
-	add_child(nexus_view)
-	nexus_view.setup(map)
-	if grid.walls != null and grid.walls.props != null:
-		nexus_view.hide_pillar()
-	enemy_view = EnemyView.new()
-	add_child(enemy_view)
-	enemy_view.setup(EnemyData.game_data())
-	projectile_view = ProjectileView.new()
-	add_child(projectile_view)
-	projectile_view.setup()
-	trap_view = TrapView.new()
-	add_child(trap_view)
-	trap_view.setup()
-	trigger_fx = TriggerFxView.new()
-	add_child(trigger_fx)
-	trigger_fx.setup(map, TowerData.game_data(), tower_view)
-	overlay = OverlayView.new()
-	add_child(overlay)
-	overlay.setup(TowerData.game_data())
-
+	mundo = Mundo2D.new()
+	mundo.name = "Mundo2D"
+	add_child(mundo)
+	mundo.setup(map)
+	grid = mundo.grade
+	overlay = mundo.ajudas
+	trigger_fx = mundo.gatilhos
 	camera_ctl = CameraController.new()
 	add_child(camera_ctl)
-	camera_ctl.setup(camera, map, _camera_blocked, _holding_tower, _cancel_hand)
+	camera_ctl.setup(map, _camera_blocked, _holding_tower, _cancel_hand, mundo.apply_view)
 	camera_ctl.right_clicked.connect(func() -> void: shop.cancel())
-	if ExpansionData.for_map(map) != null:
-		camera_ctl.set_map_cells(grid.view_cells())
+	camera_ctl.set_view_bounds(mundo.view_bounds())
 
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
+	ui.layer = UI_LAYER
 	add_child(ui)
 	var root := Control.new()
 	UiKit.full_rect(root)
@@ -294,7 +250,12 @@ func _selected_cell() -> Variant:
 
 
 func _cell_at_screen(pos: Vector2) -> Variant:
-	return GroundProjection.cell_at_screen(camera, pos, map)
+	return mundo.cell_at_screen(pos)
+
+
+## Ponto da tela no centro da casa (testes e ferramentas).
+func screen_of_cell(cell: Vector2i) -> Vector2:
+	return mundo.screen_of_cell(cell)
 
 
 func _cell_of(tower_id: int) -> Variant:
@@ -312,7 +273,7 @@ func _tower_at(id: int) -> Tower:
 
 
 func _show_locked(tower_id: int) -> void:
-	tower_view.show_locked(tower_id)
+	mundo.torres.show_locked(tower_id)
 	hints.show_locked()
 
 
@@ -395,12 +356,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			tower_drag.press(tower, pos)
 
 
-## Torre sob o mouse: a que tem o bloco desenhado sob o ponteiro (a da frente, se houver duas) ou,
-## se não houver, a da casa sob o mouse.
+## Torre sob o mouse: a que tem o desenho sob o ponteiro (a da frente, se houver duas) ou, se não houver, a da
+## casa sob o mouse.
 func _tower_under_pointer(pos: Vector2, cell: Variant) -> Tower:
-	var origin := camera.project_ray_origin(pos)
-	var normal := camera.project_ray_normal(pos)
-	var id := tower_view.tower_at_ray(origin, normal)
+	var id := mundo.torres.torre_na_tela(pos)
 	if id >= 0:
 		return _tower_at(id)
 	if cell != null:
@@ -419,25 +378,15 @@ func _process(delta: float) -> void:
 	var state := _state()
 	var choosing := state.rewards.screen_open() or state.expansion.screen_open()
 	var frozen := runner.paused or choosing
-	var frame_delta := 0.0 if frozen else delta_ms
 	var alpha := 1.0 if choosing else runner.alpha
 	_update_expansion(delta)
 
 	var mouse := get_viewport().get_mouse_position()
 	var over_ui := get_viewport().gui_get_hovered_control() != null and not _dragging_from_ui()
-	grid.update_hover(camera, null if over_ui else mouse)
-
-	nexus_view.handle_events(events)
-	projectile_view.handle_events(events)
-	tower_view.handle_events(events)
+	grid.update_hover(null if over_ui else mouse)
+	mundo.handle_events(state, events)
 	_handle_move_events(events)
-	tower_view.draw(state, grid.selected_cell, frame_delta)
-	nexus_view.draw(state, frame_delta)
-	enemy_view.draw(state, alpha)
-	projectile_view.draw(state, alpha, frame_delta)
-	trap_view.draw(state)
-	trigger_fx.handle_events(state, events)
-	trigger_fx.draw(state, frame_delta)
+	mundo.draw(state, alpha, 0.0 if frozen else delta)
 
 	class_panel.update(state.classes, RewardMods.of(state).wildcards)
 	nexus_panel.update(state)
@@ -482,11 +431,11 @@ func _update_expansion(delta: float) -> void:
 	for id: String in expansion_screen.option_ids():
 		offered.append(data.opening(_state().expansion.opened, id))
 	grid.show_candidates(offered, expansion_screen.hovered_option)
-	var changed := grid.refresh(delta)
+	var changed := mundo.refresh(delta)
 	var offered_key := ",".join(expansion_screen.option_ids())
 	if changed or offered_key != _offered_key:
 		_offered_key = offered_key
-		camera_ctl.set_map_cells(grid.view_cells(offered), expansion_screen.is_open())
+		camera_ctl.set_view_bounds(mundo.view_bounds(offered), expansion_screen.is_open())
 
 
 ## Arrastando a partir da interface (slot da loja): a casa sob o mouse vale mesmo fora do painel.
@@ -646,8 +595,14 @@ func _run_dev_tools(delta: float) -> void:
 			camera_ctl.model.wheel(-signf(notches), get_viewport().get_visible_rect().size / 2.0)
 	# `--mouse=x,y`: põe o mouse nesse ponto da janela (capturas da grade e do realce sob o mouse)
 	if _args.has("mouse") and _elapsed >= 0.6:
-		var xy := String(_args["mouse"]).split(",")
-		get_viewport().warp_mouse(Vector2(float(xy[0]), float(xy[1])))
+		# `--mouse=heroi`: sobre o corpo do primeiro herói
+		if _args["mouse"] == "heroi":
+			if not _state().towers.is_empty():
+				var t: Tower = _state().towers[0]
+				get_viewport().warp_mouse(screen_of_cell(Vector2i(t.x, t.y)) - Vector2(0, 12) * mundo.camera.zoom.y)
+		else:
+			var xy := String(_args["mouse"]).split(",")
+			get_viewport().warp_mouse(Vector2(float(xy[0]), float(xy[1])))
 	if _args.has("demo"):
 		_demo_step += delta
 		if _demo_step > 0.8:
@@ -656,7 +611,7 @@ func _run_dev_tools(delta: float) -> void:
 			if ResourceLoader.exists("res://dev/wave_bot.gd"):
 				load("res://dev/wave_bot.gd").drive_for_demo(runner.sim)
 	if _args.has("shot") and _elapsed >= float(_args.get("shot-seconds", "8")):
-		print("[PERF] ", debug_panel.perf_summary())
+		print("[PERF] ", debug_panel.perf_summary(), " | draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " | itens ", Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(String(_args["shot"]))
 		get_tree().quit()

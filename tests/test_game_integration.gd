@@ -1,5 +1,5 @@
 extends GutTest
-## Testes de integração da cena do jogo: instancia `game.tscn`, manda eventos de teclado e mouse
+## Testes de integração da cena do jogo (mundo 2D): instancia `game.tscn`, manda eventos de teclado e mouse
 ## pelo pipeline normal de entrada (`Viewport.push_input`) e confere o estado da simulação. Roda
 ## headless (sem janela de verdade), então só valida a lógica; o visual é conferido em capturas.
 
@@ -14,6 +14,13 @@ func before_each() -> void:
 	# Ouro de sobra: os testes de compra não dependem do preço do slot sorteado.
 	game.runner.sim.enqueue({"type": "debugAddGold", "amount": 200})
 	await _seconds(0.25)  # alguns ticks reais: o ouro entra no primeiro
+	# O painel do GUT cobre a metade direita da tela e pega o clique: a câmera enquadra a ilha só na metade da
+	# esquerda (como se a interface cobrisse a da direita).
+	var insets: Dictionary = RenderConfig.data()["camera"]["uiInsetsPx"].duplicate()
+	insets["right"] = 660.0
+	game.camera_ctl.model.set_insets(insets)
+	game.camera_ctl.model.reset()
+	await _seconds(0.3)
 
 
 func after_each() -> void:
@@ -79,19 +86,29 @@ func _click(pos: Vector2) -> void:
 
 ## Posição na tela do centro de uma casa.
 func _screen_of(cell: Vector2i) -> Vector2:
-	return game.camera.unproject_position(Vector3(cell.x, 0.0, cell.y))
+	return game.screen_of_cell(cell)
 
 
-## Uma casa livre (fora do caminho) um pouco abaixo e à direita do núcleo (no mapa que cresce, só o
-## pedaço da base começa aberto; mais para cima, o painel do GUT cobre a tela e pega o clique).
+## Uma casa livre (fora do caminho) que aparece na metade esquerda da tela, longe da loja e da barra de cima: o
+## painel do GUT cobre a metade direita e pega o clique.
 func _free_cell() -> Vector2i:
 	var nexus := game.map.nexus
-	for y in range(nexus.y + 4, nexus.y + 7):
-		for x in range(nexus.x + 2, nexus.x + 6):
+	var melhor := Vector2i(-1, -1)
+	var dist := INF
+	for y in game.map.height:
+		for x in game.map.width:
 			var cell := Vector2i(x, y)
-			if game.map.can_place_tower(cell):
-				return cell
-	return Vector2i(-1, -1)
+			var p := _screen_of(cell)
+			if not game.map.can_place_tower(cell) or p.x < 40.0 or p.x > 600.0 or p.y < 60.0 or p.y > 470.0:
+				continue
+			# a vizinha da direita também precisa servir (teste de mover)
+			if not game.map.can_place_tower(cell + Vector2i(1, 0)):
+				continue
+			var d := Vector2(cell - nexus).length()
+			if d < dist:
+				dist = d
+				melhor = cell
+	return melhor
 
 
 func test_cena_carrega_e_roda_alguns_quadros() -> void:
@@ -271,3 +288,68 @@ func test_escolha_da_parede_deixa_mapa_e_opcoes_ao_lado_do_painel() -> void:
 	assert_gte(top_left.y, float(insets["top"]) - 0.5, "nem da barra de cima")
 	assert_lte(bottom_right.x, viewport.x - float(insets["right"]) + 0.5, "nem da coluna da direita")
 	assert_lte(bottom_right.y, viewport.y - float(insets["bottom"]) + 0.5, "nem da loja")
+
+
+func test_casa_sob_o_ponto_da_tela_e_a_mesma() -> void:
+	await _frames(2)
+	var cell := _free_cell()
+	assert_eq(game._cell_at_screen(game.screen_of_cell(cell)), cell)
+	# um pouco dentro do losango continua na casa
+	assert_eq(game._cell_at_screen(game.screen_of_cell(cell) + Vector2(6, 2)), cell)
+
+
+func test_heroi_achado_pelo_desenho() -> void:
+	var cell := _free_cell()
+	game.runner.sim.enqueue({"type": "placeTower", "towerType": "basic", "x": cell.x, "y": cell.y})
+	await _seconds(0.2)
+	var id: int = game._state().towers[0].id
+	# o corpo do herói fica acima da casa
+	var corpo := game.screen_of_cell(cell) + Vector2(0, -12) * game.mundo.camera.zoom
+	assert_eq(game.mundo.torres.torre_na_tela(corpo), id)
+	assert_eq(game.mundo.torres.torre_na_tela(Vector2(5, 5)), -1)
+
+
+func test_heroi_na_mao_mostra_o_fantasma_e_o_alcance() -> void:
+	var cell := _free_cell()
+	_tap_key(KEY_1)
+	_mouse_move(_screen_of(cell))
+	await _frames(3)
+	var ajudas: AjudasView = game.mundo.ajudas
+	assert_not_null(ajudas._fantasma, "fantasma criado")
+	assert_true(ajudas._fantasma.visible)
+	assert_eq(ajudas._fantasma.position, IlhaLayout.para_tela(Vector2(cell)).round())
+	assert_eq(ajudas._alcances.size(), 1, "alcance do fantasma")
+	_tap_key(KEY_ESCAPE)
+	await _frames(2)
+	assert_false(ajudas._fantasma != null and ajudas._fantasma.visible, "Esc esconde o fantasma")
+
+
+func test_heroi_selecionado_mostra_o_alcance() -> void:
+	var cell := _free_cell()
+	game.runner.sim.enqueue({"type": "placeTower", "towerType": "basic", "x": cell.x, "y": cell.y})
+	await _seconds(0.2)
+	_mouse_move(Vector2(5, 5))
+	game.grid.select(cell)
+	await _frames(2)
+	assert_eq(game.mundo.ajudas._alcances.size(), 1)
+	game.grid.select(null)
+	await _frames(2)
+	assert_eq(game.mundo.ajudas._alcances.size(), 0)
+
+
+func test_escolha_da_parede_mostra_os_pedacos_e_a_ilha_cresce() -> void:
+	var sim: Variant = game.runner.sim
+	var casas_antes: int = game.mundo.ilha.layout.ilha.size()
+	for i in 3:  # as 2 primeiras paredes abrem direto; a 3ª pergunta
+		sim.enqueue({"type": "debugOpenExpansion"})
+		await _seconds(0.3)
+	assert_gt(game.mundo.ilha.layout.ilha.size(), casas_antes, "a ilha cresceu com os pedaços abertos")
+	assert_true(game.expansion_screen.is_open(), "a 3ª parede pergunta")
+	var grade: GradeView = game.mundo.grade
+	assert_eq(grade._grupos.size(), game.expansion_screen.option_ids().size() * 2, "chão e caminho de cada opção")
+	var casas_na_escolha: int = game.mundo.ilha.layout.ilha.size()
+	_tap_key(KEY_1)
+	await _seconds(0.3)
+	assert_false(game.expansion_screen.is_open())
+	assert_eq(grade._grupos.size(), 0, "o chão fantasma some")
+	assert_gt(game.mundo.ilha.layout.ilha.size(), casas_na_escolha, "o pedaço escolhido entrou na ilha")
