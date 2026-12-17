@@ -79,16 +79,9 @@ static func place_caltrop(ctx: TickContext, routes: Dictionary, tower: Tower, ty
 ## `towers.json`. `owner_id` null = da região (o abate não é de nenhuma torre).
 static func spawn_skeleton(ctx: TickContext, routes: Dictionary, towers: TowerData, distance: float, damage: float,
 		owner_id: Variant, ticks_per_second: float) -> void:
-	var cfg: Dictionary = towers.summons.get("skeleton", {})
-	if cfg.is_empty() or not routes.has("ground"):
+	if not routes.has("ground") or not skeleton_slot_free(ctx, towers, owner_id):
 		return
-	# Teto de esqueletos vivos de cada dono (o da região, `owner_id` null, tem o seu).
-	var alive := 0
-	for trap: Trap in ctx.state.traps:
-		if trap.kind == "skeleton" and trap.owner_id == owner_id:
-			alive += 1
-	if alive >= int(cfg["maxRegion"] if owner_id == null else cfg["maxPerTower"]):
-		return
+	var cfg: Dictionary = towers.summons["skeleton"]
 	var route: Route = routes["ground"]
 	var point := MutablePoint.new()
 	route.sample_into(distance, point)
@@ -108,21 +101,22 @@ static func spawn_skeleton(ctx: TickContext, routes: Dictionary, towers: TowerDa
 			"kind": "skeleton", "x": trap.x, "y": trap.y})
 
 
+## Se o dono (`owner_id` null = a região) ainda pode erguer um esqueleto: há esqueletos nos dados e ele está
+## abaixo do teto de esqueletos vivos dele.
+static func skeleton_slot_free(ctx: TickContext, towers: TowerData, owner_id: Variant) -> bool:
+	var cfg: Dictionary = towers.summons.get("skeleton", {})
+	if cfg.is_empty():
+		return false
+	var alive := 0
+	for trap: Trap in ctx.state.traps:
+		if trap.kind == "skeleton" and trap.owner_id == owner_id:
+			alive += 1
+	return alive < int(cfg["maxRegion"] if owner_id == null else cfg["maxPerTower"])
+
+
 ## A distância no caminho terrestre do ponto mais perto de (x, y) (busca de 0,25 em 0,25 casa).
 static func route_distance_near(route: Route, x: float, y: float) -> float:
-	var point := MutablePoint.new()
-	var best := 0.0
-	var best_sq := INF
-	var d := 0.0
-	while d <= route.length:
-		route.sample_into(d, point)
-		var dx := point.x - x
-		var dy := point.y - y
-		if dx * dx + dy * dy < best_sq:
-			best_sq = dx * dx + dy * dy
-			best = d
-		d += 0.25
-	return best
+	return route.nearest_distance(x, y)
 
 
 ## Sistema de armadilhas, depois das torres e antes dos gatilhos: o primeiro inimigo terrestre que

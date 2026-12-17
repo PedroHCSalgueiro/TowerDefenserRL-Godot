@@ -49,6 +49,10 @@ class Armed:
 	var count: int
 	## Raio da vizinhança quadrada dada pela Arcana (0 = vizinhança dos dados).
 	var neighbor_radius: int
+	## O `kind` do "quando" (lido a cada abate).
+	var when_kind: String
+	## Alcance ao quadrado neste tick (< 0 = ainda não calculado). Nada muda o alcance durante os gatilhos.
+	var reach_sq := -1.0
 
 # Dependências (fixas).
 var index: SpatialIndex
@@ -305,6 +309,7 @@ func _prepare(tick_ctx: TickContext) -> void:
 		armed.tower = tower
 		armed.type = type
 		armed.star = star
+		armed.when_kind = when["kind"]
 		armed.count = ClassBonuses.reduced_trigger_count(classes, tick_ctx.state, type, base_count) if base_count > 0 else 0
 		if when["kind"] == "everyNSeconds":
 			armed.count = _cooldown_ticks_for(when["seconds"])
@@ -401,10 +406,12 @@ func _on_shot(tower_id: int, depth: int, tick_depth: int) -> void:
 
 
 func _in_range(armed: Armed, x: float, y: float) -> bool:
+	if armed.reach_sq < 0.0:
+		var reach := ClassBonuses.tower_range(classes, ctx.state, armed.type, armed.tower)
+		armed.reach_sq = reach * reach
 	var dx := x - float(armed.tower.x)
 	var dy := y - float(armed.tower.y)
-	var reach := ClassBonuses.tower_range(classes, ctx.state, armed.type, armed.tower)
-	return dx * dx + dy * dy <= reach * reach
+	return dx * dx + dy * dy <= armed.reach_sq
 
 
 ## Um inimigo morreu: "morre no alcance", "a cada N abates no alcance" e "vizinha abate".
@@ -415,8 +422,7 @@ func _on_kill(event: Dictionary, depth: int, tick_depth: int) -> void:
 	var killer_type: TowerData.TowerType = towers.get_type(killer.type) if killer != null else null
 	var elite_or_boss: bool = event["elite"] or enemies.get_type(event["enemyType"]).boss
 	for armed in _kill_listeners:
-		var when := armed.star.when
-		match when["kind"]:
+		match armed.when_kind:
 			"enemyDiesInRange":
 				if _in_range(armed, event["x"], event["y"]):
 					_enqueue(armed, event["towerId"], 1.0, depth, tick_depth, true, event["x"], event["y"])
@@ -433,12 +439,12 @@ func _on_kill(event: Dictionary, depth: int, tick_depth: int) -> void:
 					var weight := _weight_for(armed, killer_type, event["weight"], elite_or_boss)
 					_enqueue(armed, killer.id, weight, depth, tick_depth, true, event["x"], event["y"])
 			"ownKill":
-				if killer == armed.tower and (not when["markedOnly"] or event.get("marked", false)):
+				if killer == armed.tower and (not armed.star.when["markedOnly"] or event.get("marked", false)):
 					_enqueue(armed, killer.id, 1.0, depth, tick_depth, true, event["x"], event["y"])
 			"everyNRegionKills":
 				# Os abates do próprio tipo (o raio do Lich) não contam: sem isso, um raio que limpa o mapa
 				# carregaria o raio seguinte sozinho.
-				if killer_type == null or killer_type == armed.type or not killer_type.classes.has(when["region"]):
+				if killer_type == null or killer_type == armed.type or not killer_type.classes.has(armed.star.when["region"]):
 					continue
 				var counting := armed.tower
 				counting.trigger_counter += 1.0

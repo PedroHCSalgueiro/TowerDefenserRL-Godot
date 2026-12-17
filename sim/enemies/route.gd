@@ -17,6 +17,9 @@ var _xs := PackedFloat64Array()
 var _ys := PackedFloat64Array()
 ## Distância acumulada até cada ponto; `_cumulative[0] = 0`.
 var _cumulative := PackedFloat64Array()
+## Amostras de `nearest_distance` (a rota não muda depois de criada): feitas na primeira busca.
+var _near_xs := PackedFloat64Array()
+var _near_ys := PackedFloat64Array()
 
 
 func _init(points: Array[Vector2i]) -> void:
@@ -110,6 +113,33 @@ func sample_cursor(distance: float, out: MutablePoint, seg: int) -> int:
 	out.x = _xs[lo] + (_xs[hi] - _xs[lo]) * t
 	out.y = _ys[lo] + (_ys[hi] - _ys[lo]) * t
 	return lo
+
+
+## Passo, em casas, das amostras de `nearest_distance`.
+const NEAR_STEP := 0.25
+
+
+## A distância na rota do ponto mais perto de (x, y), amostrando de `NEAR_STEP` em `NEAR_STEP` casa (empate:
+## a menor distância). As amostras ficam guardadas: a busca não refaz `sample_into` a cada chamada.
+func nearest_distance(x: float, y: float) -> float:
+	if _near_xs.is_empty():
+		var point := MutablePoint.new()
+		var d := 0.0
+		while d <= length:
+			sample_into(d, point)
+			_near_xs.append(point.x)
+			_near_ys.append(point.y)
+			d += NEAR_STEP
+	var best := 0
+	var best_sq := INF
+	for i in _near_xs.size():
+		var dx := _near_xs[i] - x
+		var dy := _near_ys[i] - y
+		var sq := dx * dx + dy * dy
+		if sq < best_sq:
+			best_sq = sq
+			best = i
+	return best * NEAR_STEP
 
 
 ## Rotas de um mapa: {"ground": Route, "air": Route}, mais as das entradas abertas por paredes

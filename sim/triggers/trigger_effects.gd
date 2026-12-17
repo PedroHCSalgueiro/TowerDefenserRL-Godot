@@ -780,6 +780,9 @@ static func _skeleton(env: TriggerEngine, tower: Tower, type: TowerData.TowerTyp
 		entry: TriggerState.PendingTrigger) -> bool:
 	if not env.routes.has("ground") or env.towers.summons.is_empty():
 		return false
+	# Teto cheio: o gatilho dispara (conta na cadeia), mas não ergue nada; poupa a busca do ponto no caminho.
+	if not TrapSystems.skeleton_slot_free(env.ctx, env.towers, tower.id):
+		return true
 	var route: Route = env.routes["ground"]
 	var x := entry.x if entry.has_point else float(tower.x)
 	var y := entry.y if entry.has_point else float(tower.y)

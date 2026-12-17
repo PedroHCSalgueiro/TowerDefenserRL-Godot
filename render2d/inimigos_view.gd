@@ -8,7 +8,11 @@ extends Node2D
 ## - morte (`enemyKilled`): fica branco por alguns quadros e some na nuvem de ossos e brasas;
 ## - chegada no núcleo (`enemyReachedNexus`): suga a luz do cristal, vira um feixe azul que volta pelo
 ##   caminho e some. Só apresentação: o dano no núcleo é o da simulação.
-## Todos usam um ShaderMaterial só (`inimigo.gdshader`), com o dado de cada um no self_modulate.
+##
+## Desempenho (horda de centenas): cada inimigo é só um item de canvas do `RenderingServer` (sem nó), filho do
+## `mundo` com Y-Sort, então se ordena com as peças e os heróis como um nó faria. A animação é contada aqui e o
+## item só é redesenhado quando o quadro ou a direção mudam. Todos usam um ShaderMaterial só (`inimigo.gdshader`)
+## e uma textura só (atlas), com o dado de cada um no self_modulate.
 
 const SHADER := preload("res://render2d/inimigo.gdshader")
 ## Direções na ordem do ângulo na tela (0° = leste; o y da tela desce, então é sentido horário).
@@ -21,36 +25,78 @@ var _cfg: Dictionary
 var _luz: Dictionary
 var _mundo: Node2D
 var _fx: Node2D
-var _barras: Node2D
+var _barra_cfg: Dictionary
 var _material: ShaderMaterial
 var _nucleo := Vector2.ZERO
-## tipo -> {"quadros": SpriteFrames, "pes": {direção: Vector2}, "altura": float}
+var _fps := 10.0
+## tipo -> {"quadros": {direção: Array[AtlasTexture]}, "pes": {direção: Vector2}, "altura": float}
 var _tipos := {}
 ## id do inimigo -> Vivo
 var _vivos := {}
 var _mortos := {}
 var _chegaram := {}
+## Itens de quem já saiu da simulação e ainda toca o efeito (morte ou luz): RID -> true. Soltos no fim do efeito.
+var _saindo := {}
+## Contador de chamadas de `draw` (marca quem ainda está na simulação).
+var _quadro_atual := 0
 var _clipes := {}
+var _pontos: Array[PontoDeLuz] = []
+var _camada_pontos: Node2D
 var _brilho_tex: GradientTexture2D
 var _rng := RandomNumberGenerator.new()
 
 
 class Vivo:
-	var no: AnimatedSprite2D
+	## item de canvas do RenderingServer
+	var item: RID
+	## barra de vida: item filho do `item` (anda junto), por cima de tudo; largura desenhada em pixels (-1 = vazia)
+	var barra: RID
+	var barra_px := -1
 	var tipo: String
+	## {"quadros", "pes", "altura"} do tipo (ver `_tipos`)
+	var arte: Dictionary
 	var dir := ""
+	## quadros (AtlasTexture) e pés da direção atual
+	var lista: Array
+	var pes := Vector2.ZERO
+	var voa := false
+	## quadro (contador de `draw`) em que o inimigo ainda estava na simulação
+	var visto := 0
+	## posição na tela no tick atual (a direção só muda quando ela muda)
+	var agora := Vector2.INF
+	var pos := Vector2.INF
+	## tempo de animação (s): anda com o quadro, parado com o inimigo atordoado
+	var anim := 0.0
+	## quadro desenhado agora no item (-1 = nada)
+	var quadro := -1
 	var hp := 0.0
 	var frac := 1.0
 	var flash := 0.0
 	var contorno := 0.0
+	var cor := Color(-1, -1, -1, -1)
 	## último passo na tela (para o feixe voltar pelo caminho)
 	var passo := Vector2.LEFT
+
+
+## Pontinho de luz da chegada no núcleo (desenhado numa camada só, sem nó nem tween por ponto).
+class PontoDeLuz:
+	var de: Vector2
+	var para: Vector2
+	var lado: Vector2
+	var fase: float
+	var amp: float
+	var tam: Vector2
+	var cor: Color
+	var viagem: float
+	## segundos desde a saída (negativo = ainda esperando)
+	var t: float
 
 
 ## `mundo`: nó com Y-Sort onde os inimigos se ordenam com as peças; `fx`: camada por cima de tudo.
 func setup(mundo: Node2D, fx: Node2D, nucleo: Vector2i) -> void:
 	_cfg = RenderConfig.data()["inimigos2d"]
 	_luz = _cfg["luz"]
+	_fps = float(_cfg["fps"])
 	_mundo = mundo
 	_fx = fx
 	_nucleo = IlhaLayout.para_tela(Vector2(nucleo))
@@ -60,11 +106,22 @@ func setup(mundo: Node2D, fx: Node2D, nucleo: Vector2i) -> void:
 	_material.set_shader_parameter("cor_luz", Color(_luz["cor"]))
 	_material.set_shader_parameter("contorno_elite", Color(_cfg["contornoElite"]))
 	_material.set_shader_parameter("contorno_luz", Color(_luz["contorno"]))
-	_barras = Node2D.new()
-	_barras.name = "Barras"
-	_barras.draw.connect(_desenhar_barras)
-	_fx.add_child(_barras)
+	var b: Dictionary = _cfg["barra"]
+	_barra_cfg = {"largura": float(b["largura"]), "altura": float(b["altura"]), "folga": float(b["folga"]),
+			"fundo": Color(b["fundo"]), "cor": Color(b["cor"])}
+	_camada_pontos = Node2D.new()
+	_camada_pontos.name = "PontosDeLuz"
+	_camada_pontos.draw.connect(_desenhar_pontos)
+	_fx.add_child(_camada_pontos)
 	_brilho_tex = _textura_brilho()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		clear()
+		for item: RID in _saindo:
+			RenderingServer.free_rid(item)
+		_saindo.clear()
 
 
 ## Guarda quem morreu e quem chegou ao núcleo neste quadro (chamar antes de `draw`).
@@ -78,41 +135,66 @@ func handle_events(events: Array) -> void:
 
 
 func draw(state: Object, alpha: float, delta: float) -> void:
-	var vistos := {}
+	_quadro_atual += 1
+	var marca := _quadro_atual
 	var queda := float(_cfg["piscarQuedaPorSegundo"]) * delta
 	var voo := float(_cfg["vooPx"])
+	var rs := RenderingServer
 	for enemy: Enemy in state.enemies.slots:
 		if not enemy.active:
 			continue
-		vistos[enemy.id] = true
 		var v: Vivo = _vivos.get(enemy.id)
 		if v == null:
 			v = _novo(enemy)
 			if v == null:
 				continue
 			_vivos[enemy.id] = v
-		var antes := IlhaLayout.para_tela(Vector2(enemy.prev_x, enemy.prev_y))
-		var agora := IlhaLayout.para_tela(Vector2(enemy.x, enemy.y))
+		v.visto = marca
+		var antes := Vector2((enemy.prev_x - enemy.prev_y) * 24.0 + 24.0, (enemy.prev_x + enemy.prev_y) * 12.0 + 12.0)
+		var agora := Vector2((enemy.x - enemy.y) * 24.0 + 24.0, (enemy.x + enemy.y) * 12.0 + 12.0)
 		var pos := antes.lerp(agora, alpha)
-		if enemy.type_data != null and enemy.type_data.movement == "air":
+		if v.voa:
 			pos.y -= voo
-		v.no.position = pos.round()
-		if agora.distance_squared_to(antes) > 0.0001:
-			v.passo = agora - antes
-			_virar(v, InimigosView.direcao(v.passo))
+		pos = pos.round()
+		if pos != v.pos:
+			v.pos = pos
+			rs.canvas_item_set_transform(v.item, Transform2D(0.0, pos))
+		# a direção só muda num tick novo (quando a posição do tick muda)
+		if agora != v.agora:
+			v.agora = agora
+			if agora.distance_squared_to(antes) > 0.0001:
+				v.passo = agora - antes
+				var d := InimigosView.direcao(v.passo)
+				if d != v.dir and v.arte["pes"].has(d):
+					_virar(v, d)
 		# atordoado não anda: a animação para junto
-		v.no.speed_scale = 0.0 if enemy.stun_ticks > 0 else 1.0
+		if enemy.stun_ticks <= 0:
+			v.anim += delta
+		var q := int(v.anim * _fps) % v.lista.size()
+		if q != v.quadro:
+			v.quadro = q
+			var tex: AtlasTexture = v.lista[q]
+			rs.canvas_item_clear(v.item)
+			tex.draw_rect(v.item, Rect2(v.pes, tex.get_size()), false)
 		if enemy.hp < v.hp:
 			v.flash = 1.0
-		else:
+		elif v.flash > 0.0:
 			v.flash = maxf(0.0, v.flash - queda)
 		v.hp = enemy.hp
 		v.frac = clampf(enemy.hp / enemy.max_hp, 0.0, 1.0) if enemy.max_hp > 0.0 else 1.0
-		v.contorno = 1.0 if enemy.elite else 0.0
-		v.no.self_modulate = Color(minf(1.0, v.flash * 1.5), v.contorno, 0.0, 1.0)
-	for id: int in _vivos.keys():
-		if vistos.has(id):
-			continue
+		var px := -1 if v.frac >= 1.0 else int(roundf(float(_barra_cfg["largura"]) * v.frac))
+		if px != v.barra_px:
+			_desenhar_barra(v, px)
+		var r := minf(1.0, v.flash * 1.5)
+		var g := 1.0 if enemy.elite else 0.0
+		v.contorno = g
+		if r != v.cor.r or g != v.cor.g:
+			_pintar(v, Color(r, g, 0.0, 1.0))
+	var saiu: Array = []
+	for id: int in _vivos:
+		if _vivos[id].visto != marca:
+			saiu.append(id)
+	for id: int in saiu:
 		var v: Vivo = _vivos[id]
 		_vivos.erase(id)
 		if _mortos.has(id):
@@ -120,16 +202,15 @@ func draw(state: Object, alpha: float, delta: float) -> void:
 		elif _chegaram.has(id):
 			_chegar(v)
 		else:
-			v.no.queue_free()
+			_liberar(v)
 	_mortos.clear()
 	_chegaram.clear()
-	_barras.queue_redraw()
 
 
 ## Some tudo (run nova).
 func clear() -> void:
 	for v: Vivo in _vivos.values():
-		v.no.queue_free()
+		_liberar(v)
 	_vivos.clear()
 
 
@@ -140,18 +221,43 @@ func _novo(enemy: Enemy) -> Vivo:
 		return null
 	var v := Vivo.new()
 	v.tipo = enemy.type
+	v.arte = t
 	v.hp = enemy.hp
-	v.no = AnimatedSprite2D.new()
-	v.no.sprite_frames = t["quadros"]
-	v.no.centered = false
-	v.no.material = _material
-	v.no.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_mundo.add_child(v.no)
-	_virar(v, "south")
+	v.voa = enemy.type_data != null and enemy.type_data.movement == "air"
+	_virar(v, "south" if t["pes"].has("south") else t["pes"].keys()[0])
 	# quadro inicial variado para a horda não andar em passo marcado
-	v.no.frame = _rng.randi() % maxi(1, t["quadros"].get_frame_count("south"))
-	v.no.play()
+	v.anim = float(_rng.randi() % maxi(1, v.lista.size())) / _fps
+	var rs := RenderingServer
+	v.item = rs.canvas_item_create()
+	rs.canvas_item_set_parent(v.item, _mundo.get_canvas_item())
+	rs.canvas_item_set_material(v.item, _material.get_rid())
+	rs.canvas_item_set_default_texture_filter(v.item, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
+	v.barra = rs.canvas_item_create()
+	rs.canvas_item_set_parent(v.barra, v.item)
+	rs.canvas_item_set_z_as_relative_to_parent(v.barra, false)
+	rs.canvas_item_set_z_index(v.barra, _fx.z_index)
 	return v
+
+
+## Solta os itens de um inimigo (o do boneco e o da barra).
+func _liberar(v: Vivo) -> void:
+	RenderingServer.free_rid(v.barra)
+	RenderingServer.free_rid(v.item)
+
+
+## Vira o inimigo para `d` (o quadro da animação continua; o item é redesenhado no próximo `draw`).
+func _virar(v: Vivo, d: String) -> void:
+	v.dir = d
+	v.lista = v.arte["quadros"][d]
+	v.pes = v.arte["pes"][d]
+	v.quadro = -1
+
+## Muda o dado do shader (self_modulate) só se mudou.
+func _pintar(v: Vivo, cor: Color) -> void:
+	if cor == v.cor:
+		return
+	v.cor = cor
+	RenderingServer.canvas_item_set_self_modulate(v.item, cor)
 
 
 func _tipo(tipo: String) -> Dictionary:
@@ -205,22 +311,17 @@ func _montar_atlas() -> void:
 	for k in quadros.size():
 		atlas.blit_rect(quadros[k][2], quadros[k][3], pos[k])
 	var tex := ImageTexture.create_from_image(atlas)
-	# monta os SpriteFrames na ordem dos arquivos
+	# quadros de cada direção, na ordem dos arquivos
 	for k in quadros.size():
 		var tipo: String = quadros[k][0]
 		var d: String = quadros[k][1]
 		var img: Image = quadros[k][2]
 		var corte: Rect2i = quadros[k][3]
 		if not _tipos.has(tipo):
-			var novo := SpriteFrames.new()
-			novo.remove_animation("default")
-			_tipos[tipo] = {"quadros": novo, "pes": {}, "altura": 0.0}
+			_tipos[tipo] = {"quadros": {}, "pes": {}, "altura": 0.0}
 		var t: Dictionary = _tipos[tipo]
-		var f: SpriteFrames = t["quadros"]
-		if not f.has_animation(d):
-			f.add_animation(d)
-			f.set_animation_loop(d, true)
-			f.set_animation_speed(d, float(_cfg["fps"]))
+		if not t["quadros"].has(d):
+			t["quadros"][d] = []
 			# pés: base do desenho do quadro 0, no meio
 			var r := img.get_used_rect()
 			t["pes"][d] = -Vector2(r.position.x + r.size.x / 2, r.end.y)
@@ -229,21 +330,7 @@ func _montar_atlas() -> void:
 		a.atlas = tex
 		a.region = Rect2(pos[k], corte.size)
 		a.margin = Rect2(corte.position, img.get_size() - corte.size)
-		f.add_frame(d, a)
-
-
-func _virar(v: Vivo, d: String) -> void:
-	if d == v.dir:
-		return
-	var t: Dictionary = _tipos[v.tipo]
-	if not t["pes"].has(d):
-		return
-	v.dir = d
-	var quadro := v.no.frame
-	var progresso := v.no.frame_progress
-	v.no.animation = d
-	v.no.offset = t["pes"][d]
-	v.no.set_frame_and_progress(quadro, progresso)
+		t["quadros"][d].append(a)
 
 
 ## Direção da arte (uma de `DIRECOES`) mais perto do vetor `tela` (pixels da tela).
@@ -251,39 +338,47 @@ static func direcao(tela: Vector2) -> String:
 	return DIRECOES[posmod(int(roundf(tela.angle() / (PI / 4.0))), 8)]
 
 
-func _desenhar_barras() -> void:
-	var b: Dictionary = _cfg["barra"]
-	var w := float(b["largura"])
-	var h := float(b["altura"])
-	var fundo := Color(b["fundo"])
-	var cor := Color(b["cor"])
-	for v: Vivo in _vivos.values():
-		if v.frac >= 1.0:
-			continue
-		var topo := v.no.position + Vector2(-w * 0.5, -float(_tipos[v.tipo]["altura"]) - float(b["folga"]) - h)
-		_barras.draw_rect(Rect2(topo.round(), Vector2(w, h)), fundo)
-		_barras.draw_rect(Rect2(topo.round(), Vector2(roundf(w * v.frac), h)), cor)
+## Redesenha a barra de vida com `px` pixels de vida (-1 = vida cheia, sem barra), acima da cabeça do tipo.
+func _desenhar_barra(v: Vivo, px: int) -> void:
+	v.barra_px = px
+	RenderingServer.canvas_item_clear(v.barra)
+	if px < 0:
+		return
+	var w: float = _barra_cfg["largura"]
+	var h: float = _barra_cfg["altura"]
+	var topo := Vector2(-w * 0.5, -float(v.arte["altura"]) - float(_barra_cfg["folga"]) - h).round()
+	RenderingServer.canvas_item_add_rect(v.barra, Rect2(topo, Vector2(w, h)), _barra_cfg["fundo"])
+	if px > 0:
+		RenderingServer.canvas_item_add_rect(v.barra, Rect2(topo, Vector2(px, h)), _barra_cfg["cor"])
+
+## Solta o item de quem saiu, no fim do efeito.
+func _soltar(item: RID) -> void:
+	if _saindo.erase(item):
+		RenderingServer.free_rid(item)
 
 
 # ------------------------------------------------------------------ morte
 ## O boneco fica branco por alguns quadros do efeito e some; a nuvem de ossos e brasas toca nos pés.
 func _morrer(v: Vivo) -> void:
-	v.no.pause()
-	v.no.self_modulate = Color(1.0, v.contorno, 0.0, 1.0)
-	var fx := _tocar("inimigo-morte", "whole", v.no.position)
-	get_tree().create_timer(float(_cfg["morteQuadrosBranco"]) / float(fx["fps"])).timeout.connect(v.no.queue_free)
+	RenderingServer.free_rid(v.barra)
+	_saindo[v.item] = true
+	_pintar(v, Color(1.0, v.contorno, 0.0, 1.0))
+	var fx := _tocar("inimigo-morte", "whole", v.pos)
+	get_tree().create_timer(float(_cfg["morteQuadrosBranco"]) / float(fx["fps"])).timeout.connect(_soltar.bind(v.item))
 
 
 # ------------------------------------------------------------------ chegada no núcleo
 ## Pontinhos de luz saem da pedra do núcleo e entram no inimigo, que ganha contorno azul e vai clareando; no
 ## clarão ele some e sai um feixe de luz voando de volta pelo caminho, subindo e apagando.
 func _chegar(v: Vivo) -> void:
-	var s := v.no
-	s.pause()
+	RenderingServer.free_rid(v.barra)
+	var item := v.item
+	_saindo[item] = true
 	var tempo := float(_luz["sugaTempo"])
 	var viagem := float(_luz["sugaViagem"])
 	var fonte := _nucleo + Vector2(0, -float(_luz["nucleoAlturaPx"]))
-	var peito := s.position + Vector2(0, -float(_tipos[v.tipo]["altura"]) * 0.5)
+	var onde := v.pos
+	var peito := onde + Vector2(0, -float(_tipos[v.tipo]["altura"]) * 0.5)
 	# brilho na pedra do núcleo enquanto a luz é puxada
 	var luz := _brilho(Color(_luz["contorno"]), 0.45)
 	luz.position = fonte
@@ -296,37 +391,56 @@ func _chegar(v: Vivo) -> void:
 	tl.tween_callback(luz.queue_free)
 	var intervalo := float(_luz["sugaIntervalo"])
 	for i in int(tempo / intervalo):
-		get_tree().create_timer(i * intervalo).timeout.connect(_ponto_de_luz.bind(fonte, peito, viagem))
+		_ponto_de_luz(fonte, peito, viagem, i * intervalo)
 	# o boneco enche de luz (b = 1) e some no clarão
-	var tw := s.create_tween()
-	tw.tween_method(func(u: float) -> void: s.self_modulate = Color(u, minf(1.0, u * 5.0), 1.0, 1.0), 0.0, 0.2, tempo * 0.4)
-	tw.tween_method(func(u: float) -> void: s.self_modulate = Color(u, 1.0, 1.0, 1.0), 0.2, 1.0, tempo * 0.6 + viagem)
-	tw.tween_callback(func() -> void: _tocar("inimigo-suga", "part-flash_burst", s.position))
+	var rs := RenderingServer
+	var tw := create_tween()
+	tw.tween_method(func(u: float) -> void: rs.canvas_item_set_self_modulate(item, Color(u, minf(1.0, u * 5.0), 1.0, 1.0)),
+			0.0, 0.2, tempo * 0.4)
+	tw.tween_method(func(u: float) -> void: rs.canvas_item_set_self_modulate(item, Color(u, 1.0, 1.0, 1.0)),
+			0.2, 1.0, tempo * 0.6 + viagem)
+	tw.tween_callback(func() -> void: _tocar("inimigo-suga", "part-flash_burst", onde))
 	tw.tween_callback(_feixe.bind(peito, -v.passo))
 	tw.tween_interval(0.05)
-	tw.tween_callback(s.queue_free)
+	tw.tween_callback(_soltar.bind(item))
 
-
-func _ponto_de_luz(de: Vector2, para: Vector2, viagem: float) -> void:
-	var p := ColorRect.new()
+## Um ponto de luz que espera `espera` segundos e então voa da pedra do núcleo até o inimigo.
+func _ponto_de_luz(de: Vector2, para: Vector2, viagem: float, espera: float) -> void:
+	var p := PontoDeLuz.new()
 	var t := 1.0 if _rng.randf() < 0.3 else 2.0
-	p.size = Vector2(t, t)
+	p.tam = Vector2(t, t)
 	var cores: Array = _luz["pontos"]
-	p.color = Color(cores[_rng.randi() % cores.size()])
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fx.add_child(p)
-	var lado := (para - de).orthogonal().normalized()
-	var onda := _mover_ponto.bind(p, de, para, lado, _rng.randf() * TAU, _rng.randf_range(2.0, 5.0))
-	onda.call(0.0)
-	var tw := p.create_tween()
-	tw.tween_method(onda, 0.0, 1.0, viagem)
-	tw.tween_callback(p.queue_free)
+	p.cor = Color(cores[_rng.randi() % cores.size()])
+	p.de = de
+	p.para = para
+	p.lado = (para - de).orthogonal().normalized()
+	p.fase = _rng.randf() * TAU
+	p.amp = _rng.randf_range(2.0, 5.0)
+	p.viagem = viagem
+	p.t = -espera
+	_pontos.append(p)
 
 
-## Acelera rumo ao inimigo, ondulando de lado cada vez menos.
-func _mover_ponto(u: float, p: ColorRect, de: Vector2, para: Vector2, lado: Vector2, fase: float, amp: float) -> void:
-	p.position = (de.lerp(para, u * u) + lado * sin(u * TAU + fase) * amp * (1.0 - u)).round()
+func _process(delta: float) -> void:
+	if _pontos.is_empty():
+		return
+	var vivos: Array[PontoDeLuz] = []
+	for p: PontoDeLuz in _pontos:
+		p.t += delta
+		if p.t < p.viagem:
+			vivos.append(p)
+	_pontos = vivos
+	_camada_pontos.queue_redraw()
 
+
+## Os pontos de luz que já saíram: aceleram rumo ao inimigo, ondulando de lado cada vez menos.
+func _desenhar_pontos() -> void:
+	for p: PontoDeLuz in _pontos:
+		if p.t < 0.0:
+			continue
+		var u := p.t / p.viagem
+		var pos := (p.de.lerp(p.para, u * u) + p.lado * sin(u * TAU + p.fase) * p.amp * (1.0 - u)).round()
+		_camada_pontos.draw_rect(Rect2(pos, p.tam), p.cor)
 
 func _feixe(de: Vector2, volta: Vector2) -> void:
 	var fx := _folha("inimigo-feixe-luz")
