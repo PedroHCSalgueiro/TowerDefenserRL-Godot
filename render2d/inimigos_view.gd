@@ -12,7 +12,8 @@ extends Node2D
 ## Desempenho (horda de centenas): cada inimigo é só um item de canvas do `RenderingServer` (sem nó), filho do
 ## `mundo` com Y-Sort, então se ordena com as peças e os heróis como um nó faria. A animação é contada aqui e o
 ## item só é redesenhado quando o quadro ou a direção mudam. Todos usam um ShaderMaterial só (`inimigo.gdshader`)
-## e uma textura só (atlas), com o dado de cada um no self_modulate.
+## e uma textura só (atlas), com o dado de cada um no self_modulate. Os efeitos (morte, clarão, feixe, brilho) também
+## são itens sem nó (`Efeito`), animados em `_process`; os pontos de luz são desenhados numa camada só.
 
 const SHADER := preload("res://render2d/inimigo.gdshader")
 ## Direções na ordem do ângulo na tela (0° = leste; o y da tela desce, então é sentido horário).
@@ -20,6 +21,9 @@ const DIRECOES := ["east", "south-east", "south", "south-west", "west", "north-w
 ## Atlas dos quadros: largura (cabe no limite de textura de qualquer placa e do navegador) e pixels vazios entre quadros.
 const LARGURA_ATLAS := 2048
 const FOLGA_ATLAS := 2
+## Brilho na pedra do núcleo durante a chegada: segundos para acender e para apagar.
+const BRILHO_ACENDE := 0.15
+const BRILHO_APAGA := 0.3
 
 var _cfg: Dictionary
 var _luz: Dictionary
@@ -43,6 +47,9 @@ var _clipes := {}
 var _pontos: Array[PontoDeLuz] = []
 var _camada_pontos: Node2D
 var _brilho_tex: GradientTexture2D
+var _material_somar: CanvasItemMaterial
+## Efeitos tocando agora (morte, clarão, feixe, brilho), cada um um item de canvas sem nó.
+var _efeitos: Array[Efeito] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -92,6 +99,32 @@ class PontoDeLuz:
 	var t: float
 
 
+## Efeito tocando sem nó: um item de canvas do `RenderingServer`, animado em `_process` e solto no fim.
+class Efeito:
+	var item: RID
+	## item filho opcional (o brilho que acompanha o feixe)
+	var filho: RID
+	## quadros (AtlasTexture) e o fim de cada um, em segundos desde o começo
+	var quadros: Array
+	var fins: PackedFloat64Array
+	var laco := false
+	## onde o quadro é desenhado em relação à posição do item
+	var desvio := Vector2.ZERO
+	var quadro := -1
+	var t := 0.0
+	## segundos até sumir
+	var vida := 0.0
+	## feixe: vai de `de` até `de + ida`, acelerando, virado no `angulo`
+	var feixe := false
+	var de := Vector2.ZERO
+	var ida := Vector2.ZERO
+	var angulo := 0.0
+	## brilho: acende, fica `segura` segundos e apaga, na cor `cor`
+	var brilho := false
+	var cor := Color.WHITE
+	var segura := 0.0
+
+
 ## `mundo`: nó com Y-Sort onde os inimigos se ordenam com as peças; `fx`: camada por cima de tudo.
 func setup(mundo: Node2D, fx: Node2D, nucleo: Vector2i) -> void:
 	_cfg = RenderConfig.data()["inimigos2d"]
@@ -114,6 +147,8 @@ func setup(mundo: Node2D, fx: Node2D, nucleo: Vector2i) -> void:
 	_camada_pontos.draw.connect(_desenhar_pontos)
 	_fx.add_child(_camada_pontos)
 	_brilho_tex = _textura_brilho()
+	_material_somar = CanvasItemMaterial.new()
+	_material_somar.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
 
 func _notification(what: int) -> void:
@@ -122,6 +157,9 @@ func _notification(what: int) -> void:
 		for item: RID in _saindo:
 			RenderingServer.free_rid(item)
 		_saindo.clear()
+		for e: Efeito in _efeitos:
+			_soltar_efeito(e)
+		_efeitos.clear()
 
 
 ## Guarda quem morreu e quem chegou ao núcleo neste quadro (chamar antes de `draw`).
@@ -379,16 +417,14 @@ func _chegar(v: Vivo) -> void:
 	var fonte := _nucleo + Vector2(0, -float(_luz["nucleoAlturaPx"]))
 	var onde := v.pos
 	var peito := onde + Vector2(0, -float(_tipos[v.tipo]["altura"]) * 0.5)
-	# brilho na pedra do núcleo enquanto a luz é puxada
-	var luz := _brilho(Color(_luz["contorno"]), 0.45)
-	luz.position = fonte
-	luz.modulate.a = 0.0
-	_fx.add_child(luz)
-	var tl := luz.create_tween()
-	tl.tween_property(luz, "modulate:a", 1.0, 0.15)
-	tl.tween_interval(maxf(0.0, tempo - 0.3))
-	tl.tween_property(luz, "modulate:a", 0.0, 0.3)
-	tl.tween_callback(luz.queue_free)
+	# brilho na pedra do núcleo enquanto a luz é puxada: acende, fica e apaga
+	var luz := _efeito(_fx, [], PackedFloat64Array(), fonte)
+	_brilho(luz.item, 0.45)
+	luz.cor = Color(_luz["contorno"])
+	luz.brilho = true
+	luz.segura = maxf(0.0, tempo - 0.3)
+	luz.vida = BRILHO_ACENDE + luz.segura + BRILHO_APAGA
+	_mexer(luz)
 	var intervalo := float(_luz["sugaIntervalo"])
 	for i in int(tempo / intervalo):
 		_ponto_de_luz(fonte, peito, viagem, i * intervalo)
@@ -422,6 +458,16 @@ func _ponto_de_luz(de: Vector2, para: Vector2, viagem: float, espera: float) -> 
 
 
 func _process(delta: float) -> void:
+	if not _efeitos.is_empty():
+		var seguem: Array[Efeito] = []
+		for e: Efeito in _efeitos:
+			e.t += delta
+			if e.t >= e.vida:
+				_soltar_efeito(e)
+			else:
+				_mexer(e)
+				seguem.append(e)
+		_efeitos = seguem
 	if _pontos.is_empty():
 		return
 	var vivos: Array[PontoDeLuz] = []
@@ -442,38 +488,80 @@ func _desenhar_pontos() -> void:
 		var pos := (p.de.lerp(p.para, u * u) + p.lado * sin(u * TAU + p.fase) * p.amp * (1.0 - u)).round()
 		_camada_pontos.draw_rect(Rect2(pos, p.tam), p.cor)
 
+## Feixe de luz que sai do inimigo e volta pelo caminho (`volta`), subindo, acelerando e apagando na segunda metade.
 func _feixe(de: Vector2, volta: Vector2) -> void:
 	var fx := _folha("inimigo-feixe-luz")
-	var f := AnimatedSprite2D.new()
-	f.sprite_frames = fx["quadros"]
-	f.centered = false
-	f.offset = -fx["pivo"]
-	f.position = de
-	f.play()
-	f.add_child(_brilho(Color(_luz["contorno"]), 0.5))
-	_fx.add_child(f)
+	var e := _efeito(_fx, fx["quadros"], fx["fins"], de, -fx["pivo"])
+	e.laco = true
+	var rs := RenderingServer
+	e.filho = rs.canvas_item_create()
+	rs.canvas_item_set_parent(e.filho, e.item)
+	rs.canvas_item_set_default_texture_filter(e.filho, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
+	_brilho(e.filho, 0.5)
+	rs.canvas_item_set_modulate(e.filho, Color(_luz["contorno"]))
 	var dir := volta.normalized() if volta.length_squared() > 0.0 else Vector2.LEFT
-	var ida := dir * float(_luz["feixeDistPx"]) + Vector2(0, -float(_luz["feixeSubidaPx"]))
-	var tempo := float(_luz["feixeTempo"])
-	f.rotation = ida.angle()
-	var tw := f.create_tween()
-	tw.tween_property(f, "position", de + ida, tempo).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(f, "modulate:a", 0.0, tempo * 0.5).set_delay(tempo * 0.5)
-	tw.tween_callback(f.queue_free)
+	e.de = de
+	e.ida = dir * float(_luz["feixeDistPx"]) + Vector2(0, -float(_luz["feixeSubidaPx"]))
+	e.angulo = e.ida.angle()
+	e.vida = float(_luz["feixeTempo"])
+	e.feixe = true
+	_mexer(e)
+
+
+# ------------------------------------------------------------------ efeitos sem nó
+## Começa um efeito: item de canvas filho de `pai` em `onde`, com os quadros desenhados em `desvio`.
+func _efeito(pai: Node2D, quadros: Array, fins: PackedFloat64Array, onde: Vector2, desvio := Vector2.ZERO) -> Efeito:
+	var e := Efeito.new()
+	var rs := RenderingServer
+	e.item = rs.canvas_item_create()
+	rs.canvas_item_set_parent(e.item, pai.get_canvas_item())
+	rs.canvas_item_set_default_texture_filter(e.item, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
+	rs.canvas_item_set_transform(e.item, Transform2D(0.0, onde))
+	e.quadros = quadros
+	e.fins = fins
+	e.desvio = desvio
+	if not fins.is_empty():
+		e.vida = fins[fins.size() - 1]
+	_efeitos.append(e)
+	return e
+
+
+## Desenha o efeito no tempo `e.t`: troca o quadro quando muda; o feixe anda e apaga; o brilho acende e apaga.
+func _mexer(e: Efeito) -> void:
+	var rs := RenderingServer
+	if not e.quadros.is_empty():
+		var tq := fmod(e.t, e.fins[e.fins.size() - 1]) if e.laco else e.t
+		var q := mini(e.fins.bsearch(tq, false), e.quadros.size() - 1)
+		if q != e.quadro:
+			e.quadro = q
+			rs.canvas_item_clear(e.item)
+			var tex: Texture2D = e.quadros[q]
+			tex.draw_rect(e.item, Rect2(e.desvio, tex.get_size()), false)
+	if e.feixe:
+		var u := e.t / e.vida
+		rs.canvas_item_set_transform(e.item, Transform2D(e.angulo, e.de + e.ida * u * u))
+		rs.canvas_item_set_modulate(e.item, Color(1, 1, 1, clampf(2.0 - 2.0 * u, 0.0, 1.0)))
+	elif e.brilho:
+		var a := 1.0
+		if e.t < BRILHO_ACENDE:
+			a = e.t / BRILHO_ACENDE
+		elif e.t > BRILHO_ACENDE + e.segura:
+			a = 1.0 - (e.t - BRILHO_ACENDE - e.segura) / BRILHO_APAGA
+		rs.canvas_item_set_modulate(e.item, Color(e.cor, clampf(a, 0.0, 1.0)))
+
+
+func _soltar_efeito(e: Efeito) -> void:
+	if e.filho.is_valid():
+		RenderingServer.free_rid(e.filho)
+	RenderingServer.free_rid(e.item)
 
 
 # ------------------------------------------------------------------ efeitos do PixelLab
-## Toca um clipe de um pacote do PixelLab (`<pacote>.manifest.json` e `<pacote>-<clipe>.png`) nos pés (`onde`).
+## Toca um clipe de um pacote do PixelLab (`<pacote>.manifest.json` e `<pacote>-<clipe>.png`) nos pés (`onde`),
+## no `mundo` (Y-Sort), uma vez.
 func _tocar(pacote: String, clipe: String, onde: Vector2) -> Dictionary:
 	var fx := _clipe(pacote, clipe)
-	var m := AnimatedSprite2D.new()
-	m.sprite_frames = fx["quadros"]
-	m.centered = false
-	m.offset = fx["offset"]
-	m.position = onde
-	m.animation_finished.connect(m.queue_free)
-	_mundo.add_child(m)
-	m.play()
+	_mexer(_efeito(_mundo, fx["quadros"], fx["fins"], onde, fx["offset"]))
 	return fx
 
 
@@ -491,54 +579,51 @@ func _clipe(pacote: String, nome: String) -> Dictionary:
 	var w := int(clip["frame"]["w"])
 	var h := int(clip["frame"]["h"])
 	var cols := int(clip["sheets"][0]["columns"])
-	var f := SpriteFrames.new()
-	f.set_animation_loop("default", false)
-	f.set_animation_speed("default", float(man["fps"]))
+	var fps := float(man["fps"])
+	var quadros: Array = []
+	var fins := PackedFloat64Array()
 	for i in int(clip["sheets"][0]["frames"]):
 		var t := AtlasTexture.new()
 		t.atlas = folha
 		t.region = Rect2((i % cols) * w, (i / cols) * h, w, h)
-		f.add_frame("default", t)
-	var res := {"quadros": f, "fps": float(man["fps"]),
+		quadros.append(t)
+		fins.append((i + 1) / fps)
+	var res := {"quadros": quadros, "fins": fins, "fps": fps,
 		"offset": Vector2(float(clip["offset"]["x"]), float(clip["offset"]["y"]))}
 	_clipes[chave] = res
 	return res
 
 
-## Folha com JSON de quadros (formato do Aseprite exportado pelo PixelLab), repetindo.
+## Folha com JSON de quadros (formato do Aseprite exportado pelo PixelLab), cada quadro com sua duração.
 func _folha(nome: String) -> Dictionary:
 	if _clipes.has(nome):
 		return _clipes[nome]
 	var pasta: String = _cfg["efeitos"]
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pasta + nome + ".json"))
 	var folha: Texture2D = load(pasta + nome + ".png")
-	var f := SpriteFrames.new()
-	var quadros: Array = info["frames"]
-	var base_ms := float(quadros[0]["duration"])
-	f.set_animation_speed("default", 1000.0 / base_ms)
-	f.set_animation_loop("default", true)
-	for q: Dictionary in quadros:
+	var quadros: Array = []
+	var fins := PackedFloat64Array()
+	var soma := 0.0
+	for q: Dictionary in info["frames"]:
 		var a := AtlasTexture.new()
 		a.atlas = folha
 		var r: Dictionary = q["frame"]
 		a.region = Rect2(r["x"], r["y"], r["w"], r["h"])
-		f.add_frame("default", a, float(q["duration"]) / base_ms)
-	var q0: Dictionary = quadros[0]
+		quadros.append(a)
+		soma += float(q["duration"]) / 1000.0
+		fins.append(soma)
+	var q0: Dictionary = info["frames"][0]
 	var pivo := Vector2(float(q0["pivot"]["x"]) * float(q0["frame"]["w"]), float(q0["pivot"]["y"]) * float(q0["frame"]["h"]))
-	_clipes[nome] = {"quadros": f, "pivo": pivo}
+	_clipes[nome] = {"quadros": quadros, "fins": fins, "pivo": pivo}
 	return _clipes[nome]
 
 
-func _brilho(cor: Color, escala: float) -> Sprite2D:
-	var l := Sprite2D.new()
-	l.texture = _brilho_tex
-	l.modulate = cor
-	l.scale = Vector2(escala, escala * 0.6)
-	var m := CanvasItemMaterial.new()
-	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	l.material = m
-	return l
-
+## Desenha no `item` o brilho redondo (somando luz), centrado e achatado na escala `escala`.
+func _brilho(item: RID, escala: float) -> void:
+	var rs := RenderingServer
+	rs.canvas_item_set_material(item, _material_somar.get_rid())
+	var lado := Vector2(_brilho_tex.get_width(), _brilho_tex.get_height()) * Vector2(escala, escala * 0.6)
+	rs.canvas_item_add_texture_rect(item, Rect2(-lado * 0.5, lado), _brilho_tex.get_rid())
 
 func _textura_brilho() -> GradientTexture2D:
 	var g := Gradient.new()
